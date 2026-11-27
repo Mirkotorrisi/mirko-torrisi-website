@@ -37,4 +37,8 @@ export const SITE = {
   ],
 } as const;
 
+// The contact form posts here (a Pipedream workflow that forwards the message). The design
+// system's form script sends it by fetch and shows the sent line only once this answers 2xx.
+export const FORM_ENDPOINT = 'https://en5tlw72m73t4fb.m.pipedream.net';
+
 export const sameAs = Object.values(SITE.social).filter(Boolean);

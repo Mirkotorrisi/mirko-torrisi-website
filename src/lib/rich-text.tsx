@@ -12,6 +12,14 @@ export const richTextToPlain = (node: unknown): string => {
 
 export const hasContent = (doc?: Document) => richTextToPlain(doc).length > 0;
 
+// The first block of a document as plain text: a paragraph, or the first item of a list.
+export const richTextFirstBlock = (doc?: Document): string => {
+  const first = doc?.content?.[0] as { nodeType?: string; content?: unknown[] } | undefined;
+  if (!first) return '';
+  const block = /list/.test(first.nodeType ?? '') ? first.content?.[0] : first;
+  return richTextToPlain(block);
+};
+
 export const articleOptions: Options = {
   renderNode: {
     [BLOCKS.PARAGRAPH]: (_node, children: ReactNode) => (

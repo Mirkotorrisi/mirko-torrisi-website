@@ -16,3 +16,16 @@ export const workSlug = (work: Work) =>
 // Asset URLs from Contentful are protocol-relative ("//images.ctfassets.net/...").
 export const assetUrl = (url?: string) =>
   url ? (url.startsWith('//') ? `https:${url}` : url) : undefined;
+
+// Contentful's image API: a resized WebP for each width, as a srcset.
+const ctfQuery = (url: string, w: number) =>
+  `${url}${url.includes('?') ? '&' : '?'}w=${w}&fm=webp&q=80`;
+export const ctfSrc = (url: string, w = 1080) => ctfQuery(url, w);
+export const ctfSrcSet = (url: string, widths = [480, 768, 1080, 1440]) =>
+  widths.map((w) => `${ctfQuery(url, w)} ${w}w`).join(', ');
+
+// The cover's pixel size as Contentful records it (a 16:9 screen when it does not).
+export const assetSize = (work: Work) => {
+  const img = work.fields.image?.fields?.file?.details?.image;
+  return img?.width && img?.height ? { width: img.width, height: img.height } : { width: 1600, height: 900 };
+};

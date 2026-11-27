@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'placehold.co' },
     ],
   },
+  // The dev badge is a fixed element on the page: off, so local screenshots match production.
+  devIndicators: false,
   async redirects() {
     return [
       // The site lives under /it and /en. Temporary, so the default language

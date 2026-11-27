@@ -1,6 +1,14 @@
 @import "tailwindcss";
+/* The landing is built on its own design system (public/assets): its class names (start-7, span-6...)
+   must not be read as Tailwind utilities, so its components are left out of the scan. */
+@source not "../components/home";
+@source not "../../public/assets";
+@source not "../../.taste-skill";
+@source not "../../shots";
 
-/* Catania is built from black lava stone and white limestone. */
+/* Catania is built from black lava stone and white limestone. The same tokens feed the
+   landing's design system (public/assets, see src/components/home/KitHead.tsx) and the
+   Tailwind utilities of the project pages. */
 @theme inline {
   --color-limestone: #e3e4df;
   --color-limestone-deep: #d3d5ce;
@@ -12,86 +20,31 @@
   --color-majolica-light: #8fa8ff;
   --color-lemon: #f0d24a;
 
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-display: var(--font-newsreader), Georgia, serif;
+  --font-body: var(--font-hanken), system-ui, sans-serif;
 }
 
-:root {
-  --focus: var(--color-majolica);
-  interpolate-size: allow-keywords;
-}
-
-/* Dark sections switch the focus ring to the lighter blue. */
-.on-lava {
-  --focus: var(--color-majolica-light);
-}
-
-body {
-  background: var(--color-limestone);
-  color: var(--color-lava);
-  font-family: var(--font-body);
-  font-size: 1.125rem;
-  line-height: 1.65;
-}
-
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-
-@layer components {
-  .h-section {
-    font-family: var(--font-display);
-    font-size: clamp(2.75rem, 7vw, 5rem);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.035em;
+/* Base styles for the project pages. They sit in the base layer on purpose: on the landing the
+   design system's own stylesheets (unlayered) take over body, focus and type. */
+@layer base {
+  :root {
+    --focus: var(--color-majolica);
   }
 
-  /* Photos sit in black and white until you point at them. Touch screens keep colour. */
-  @media (hover: hover) {
-    .stone-photo {
-      filter: grayscale(1) contrast(1.05);
-      transition: filter 0.4s;
-    }
-    .group:hover .stone-photo,
-    .group:focus-visible .stone-photo {
-      filter: none;
-    }
+  .on-lava {
+    --focus: var(--color-majolica-light);
   }
-}
 
-/* Accordion rows open and close smoothly where the browser supports it. */
-@media (prefers-reduced-motion: no-preference) {
-  details::details-content {
-    block-size: 0;
-    overflow: clip;
-    transition:
-      block-size 0.35s ease,
-      content-visibility 0.35s allow-discrete;
+  body {
+    background: var(--color-limestone);
+    color: var(--color-lava);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.6;
   }
-  details[open]::details-content {
-    block-size: auto;
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
   }
-}
-
-/* Lenis Recommended CSS */
-html.lenis, html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
-.lenis.lenis-scrolling iframe {
-  pointer-events: none;
 }

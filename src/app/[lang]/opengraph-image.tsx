@@ -13,7 +13,7 @@ export default async function OpengraphImage({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  const hero = getDictionary(isLocale(lang) ? lang : 'en').hero;
+  const { hero, closing } = getDictionary(isLocale(lang) ? lang : 'en');
 
   return new ImageResponse(
     (
@@ -40,7 +40,7 @@ export default async function OpengraphImage({
             color: '#8fa8ff',
           }}
         >
-          {hero.role}
+          {closing.lede}
         </div>
         <div
           style={{ marginTop: 48, fontSize: 34, color: '#e3e4df', maxWidth: 1000 }}

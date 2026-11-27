@@ -4,6 +4,7 @@ import {
   Section,
   Job,
   Work,
+  WorkCategory,
   Contact,
   Testimonial,
   SectionSkeleton,
@@ -48,224 +49,266 @@ const createRichText = (text: string): Document => ({
   ],
 });
 
-const mockImage = {
-  sys: { id: '1' },
+// Rich text of several paragraphs.
+const createDoc = (paragraphs: string[]): Document => ({
+  nodeType: BLOCKS.DOCUMENT,
+  data: {},
+  content: paragraphs.map((text) => ({
+    nodeType: BLOCKS.PARAGRAPH,
+    data: {},
+    content: [{ nodeType: 'text', value: text, marks: [], data: {} }],
+  })),
+});
+
+const CDN = 'https://images.ctfassets.net/5gf61rho7hg2';
+
+type MockWork = {
+  id: string;
+  title: string;
+  slug: string;
+  category: WorkCategory;
+  featured?: boolean;
+  tagline: string;
+  taglineIt: string;
+  stack: string[];
+  image: string;
+};
+
+// The works as published in Contentful (a snapshot, so the page can be built and checked
+// without the credentials; the real entries win whenever the client is configured).
+const mockWork = (w: MockWork): Work => ({
+  sys: { id: w.id },
   fields: {
-    title: 'Mock Image',
-    description: 'Mock Image Description',
-    file: {
-      url: 'https://placehold.co/600x400',
-      details: { size: 1000, image: { width: 600, height: 400 } },
-      fileName: 'mock.jpg',
-      contentType: 'image/jpeg',
+    title: w.title,
+    slug: w.slug,
+    link: '',
+    category: w.category,
+    featured: w.featured,
+    tagline: w.tagline,
+    taglineIt: w.taglineIt,
+    stack: w.stack,
+    description: createRichText(w.tagline),
+    image: {
+      sys: { id: `${w.id}-cover` },
+      fields: {
+        title: w.title,
+        description: `${w.title}: a screen of the project`,
+        file: {
+          url: `${CDN}/${w.image}`,
+          details: { size: 0, image: { width: 1600, height: 900 } },
+          fileName: w.image.split('/').pop() ?? 'cover.jpg',
+          contentType: 'image/jpeg',
+        },
+      },
     },
   },
-};
+});
+
+const mockWorkEntries: MockWork[] = [
+  {
+    id: 'macchinina',
+    title: 'Macchinina',
+    slug: 'macchinina',
+    category: 'agentic',
+    featured: true,
+    tagline:
+      'A Raspberry Pi robot that I can drive from the web or that Claude can pilot through MCP, with safety reflexes kept on the robot.',
+    taglineIt:
+      'Un robot su Raspberry Pi che posso guidare dal web o che Claude può pilotare tramite MCP, con i riflessi di sicurezza gestiti direttamente sul robot.',
+    stack: ['Python', 'MQTT', 'Mosquitto', 'Docker Compose'],
+    image: '7fr5PEUR1UwiyBXHFn2pbX/963e23fa93d2635830892b215464b633/macchinina-cover.jpg',
+  },
+  {
+    id: 'fantasy-football',
+    title: 'Fantasy Football AI Auction Manager',
+    slug: 'fantasy-football-ai-auction',
+    category: 'agentic',
+    featured: true,
+    tagline:
+      'Turns a spoken or typed auction sentence into a validated roster update, shared live with every participant.',
+    taglineIt:
+      "Trasforma una frase d'asta, detta a voce o scritta, in un aggiornamento validato delle rose, condiviso in tempo reale con tutti i partecipanti.",
+    stack: ['FastAPI', 'LangChain', 'GPT-4o-mini', 'Google Speech-to-Text'],
+    image: '2mCtA1yhOQc0Onqgh5zb6y/f41e9a1df641a4e9c3c38f896f5c1abb/fantasy-cover.jpg',
+  },
+  {
+    id: 'finance-assistant',
+    title: 'Finance Assistant',
+    slug: 'finance-assistant',
+    category: 'agentic',
+    featured: true,
+    tagline:
+      'A local-first personal finance app where a Claude agent organizes bank statements into your own categories, and totals stay exact.',
+    taglineIt:
+      "Un'app di finanza personale local-first in cui un agente Claude organizza gli estratti conto nelle tue categorie, con totali sempre esatti.",
+    stack: ['Claude Code', 'MCP', 'Python', 'FastAPI'],
+    image: '2CGCud2NBsnGwpfdqgXexq/d343295dc34e6c66fd7eae3b338695fa/finance-assistant-cover.jpg',
+  },
+  {
+    id: 'local-buddy',
+    title: 'Local Buddy Travel',
+    slug: 'localbuddy-travel',
+    category: 'client',
+    tagline:
+      'Bilingual site for a Sicilian tourism business, with content read from Google Sheets and bookings sent via WhatsApp.',
+    taglineIt:
+      "Sito bilingue per un'attività turistica siciliana, con contenuti letti da Google Sheets e prenotazioni inviate via WhatsApp.",
+    stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
+    image: '2kU8C9eTdywiEs6httdFRo/dd999411e8734be65a642f578afcf293/image.png',
+  },
+  {
+    id: 'agm',
+    title: 'AGM Costruzioni',
+    slug: 'agm-costruzioni',
+    category: 'client',
+    tagline:
+      'A bilingual company website with a serverless contact form and a lightweight prerender step for SEO.',
+    taglineIt:
+      'Un sito aziendale bilingue con form di contatto serverless e uno step di prerender leggero per la SEO.',
+    stack: ['React', 'Vite', 'TypeScript', 'Tailwind CSS'],
+    image: '4E4bMglQP7MP7CsQfzPCjA/0efbeaea5bfd9387a5fe82430e89088e/agm-cover.jpg',
+  },
+  {
+    id: 'trialux',
+    title: 'Trialux',
+    slug: 'trialux',
+    category: 'client',
+    tagline:
+      'Corporate site for a Sicilian electrical engineering company, with a Payload CMS for news and job postings.',
+    taglineIt:
+      "Sito aziendale per un'impresa siciliana di impianti elettrici, con Payload CMS per news e offerte di lavoro.",
+    stack: ['Next.js', 'React', 'Payload CMS', 'Turso'],
+    image: '3xlsCmuQXBfxT3CBNDYmfw/a360dae5b1d2703635d5e76b2b859502/trialux-cover.jpg',
+  },
+  {
+    id: 'private-chef',
+    title: 'Private Chef Catania',
+    slug: 'private-chef-catania',
+    category: 'client',
+    tagline:
+      'Bilingual marketing site for a private chef in Sicily, built for local SEO and served from one codebase on three domains.',
+    taglineIt:
+      "Sito bilingue per uno chef privato in Sicilia, pensato per la SEO locale e servito da un'unica codebase su tre domini.",
+    stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
+    image: '6EcenwOI5xkBolS6rUu2pg/194bbc13dd6c567e729b69d6f5fd2f87/image.png',
+  },
+  {
+    id: 'casa-cosentino',
+    title: 'Casa Mons. Michele Cosentino',
+    slug: 'casa-michele-cosentino',
+    category: 'client',
+    tagline:
+      'Static website for a care home, with every text, image and list editable by the client through a visual CMS.',
+    taglineIt:
+      'Sito statico per una casa di riposo, con ogni testo, immagine e lista modificabile dal cliente tramite un CMS visuale.',
+    stack: ['Gatsby', 'React', 'TypeScript', 'Tailwind CSS'],
+    image: '4sSUnYLAeMQxZekNjsIaPN/bbe7d5e675e9a3a1075d0785b0f42043/image.png',
+  },
+  {
+    id: 'bollette-calcio',
+    title: 'Bollette Calcio',
+    slug: 'bollette-calcio',
+    category: 'personal',
+    tagline:
+      'A virtual football betting app that grew for five years, from an Express backend to NestJS, poker and an AI assistant.',
+    taglineIt:
+      "Un'app di scommesse calcistiche virtuali cresciuta per cinque anni: da un backend Express a NestJS, poker e un assistente AI.",
+    stack: ['React', 'TypeScript', 'Vite', 'Redux Toolkit'],
+    image: '4p9gxPGoh1jNQLYGfS1kc9/a0c458952195f898d43e4e781f1cade3/bollette-cover.jpg',
+  },
+];
+
+const mockWorks: Work[] = mockWorkEntries.map(mockWork);
 
 const mockData: PageData = {
   sections: [
     {
-      sys: { id: 'hero' },
-      fields: {
-        title: 'Mirko Torrisi, developer',
-        sectionId: 'hero',
-        paragraph: createRichText(
-          'Passionate about writing scalable, maintainable, and clean code, I approach every project with precision, adaptability, and a commitment to continuous learning.'
-        ),
-        image: mockImage,
-      },
-    },
-    {
       sys: { id: 'about' },
       fields: {
         title: 'About me',
+        titleIt: 'Chi sono',
         sectionId: 'about',
-        paragraph: {
-          nodeType: BLOCKS.DOCUMENT,
-          data: {},
-          content: [
-            {
-              nodeType: BLOCKS.PARAGRAPH,
-              data: {},
-              content: [
-                {
-                  nodeType: 'text',
-                  value:
-                    "I am a Full Stack Developer based in Catania with a unique background. Before diving into code, I earned a degree in Economics—a foundation that shaped my approach to development: I don't just build software; I build efficient, cost-effective solutions that solve real business problems.",
-                  marks: [],
-                  data: {},
-                },
-              ],
-            },
-            {
-              nodeType: BLOCKS.PARAGRAPH,
-              data: {},
-              content: [
-                {
-                  nodeType: 'text',
-                  value:
-                    'Since transitioning to tech in 2019 via the Steve Jobs Academy, I have accumulated 5 years of experience building high-traffic platforms for global sports brands (like the ICC and Atalanta B.C.) and complex enterprise dashboards. My core stack includes React, TypeScript, and NestJS, but I’m constantly exploring the bleeding edge—currently experimenting with AI Agents, RAG, and serverless architectures.',
-                  marks: [],
-                  data: {},
-                },
-              ],
-            },
-            {
-              nodeType: BLOCKS.PARAGRAPH,
-              data: {},
-              content: [
-                {
-                  nodeType: 'text',
-                  value:
-                    "I love challenges that require both engineering rigor and creative thinking. Whether it's optimizing a massive database or hacking together a Telegram bot for a local chef, my goal is always the same: delivering value through code.",
-                  marks: [],
-                  data: {},
-                },
-              ],
-            },
-          ],
-        },
-        image: mockImage,
+        paragraph: createDoc([
+          "I'm a full stack developer based in Catania, Sicily, working with clients in Italy and abroad. I studied Economics before I studied code, and it still shapes how I work: before writing software I want to understand the problem, the budget and what success looks like for the people who will use it.",
+          "I moved into tech in 2019 through the Steve Jobs Academy. Since then I've built high-traffic websites for international sports organisations such as the ICC and Atalanta B.C., B2B dashboards for companies like Telepass and Neos Air, and real-time data services for the sports industry. My core stack is React, Next.js, TypeScript and NestJS, with Python when the job calls for it.",
+          "Alongside that I build websites and tools for local businesses, and more and more I work with AI agents: assistants that understand natural language, connect to existing systems through MCP and take repetitive work off people's hands.",
+        ]),
+        paragraphIt: createDoc([
+          "Sono uno sviluppatore full stack di Catania e lavoro con clienti in Italia e all'estero. Prima del codice ho studiato Economia, e si vede nel modo in cui lavoro: prima di scrivere software voglio capire il problema, il budget e cosa significa “risultato” per chi userà quello che costruisco.",
+          'Sono passato allo sviluppo nel 2019 con la Steve Jobs Academy. Da allora ho realizzato siti ad alto traffico per organizzazioni sportive internazionali come ICC e Atalanta B.C., dashboard B2B per aziende come Telepass e Neos Air e servizi di dati in tempo reale per il settore sportivo. Il mio stack principale è React, Next.js, TypeScript e NestJS, con Python quando serve.',
+          'In parallelo realizzo siti e strumenti per aziende del territorio e lavoro sempre di più con gli agenti AI: assistenti che capiscono il linguaggio naturale, si collegano ai sistemi che già usi tramite MCP e tolgono di mezzo il lavoro ripetitivo.',
+        ]),
       },
     },
   ],
   jobs: [
     {
-      sys: { id: 'job1' },
+      sys: { id: 'job-hinto' },
       fields: {
-        companyName: 'Deltatre',
-        period: '2022 - today',
+        companyName: 'Frontend Developer | Hinto (Client: Neos Air)',
+        period: '2025 - ongoing',
         description: createRichText(
-          'Built multiple websites for different sporting leagues using Next.js, TailwindCSS, React, Storybook, and Styled Components for high-quality UI development.\nClients: ICC, Atalanta, Liv Golf'
+          'A B2B dashboard for Neos Air that streamlines the exchange of flight package contracts between airline managers and tour operators, built with Next.js, Tailwind CSS and Shadcn UI.'
+        ),
+        descriptionIt: createRichText(
+          'Una dashboard B2B per Neos Air che semplifica lo scambio di contratti per pacchetti volo tra Airline Manager e Tour Operator, con Next.js, Tailwind CSS e Shadcn UI.'
         ),
       },
     },
     {
-      sys: { id: 'job2' },
+      sys: { id: 'job-oam' },
       fields: {
-        companyName: 'Odds and More',
-        period: '2021 - today',
+        companyName: 'Full Stack Developer | Odds and More',
+        period: '2022 - ongoing',
         description: createRichText(
-          'Built and maintained multiple web applications and microservices for a betting services platform.\nProficiently used Angular, NestJS, Python, MongoDB, Redis, RabbitMQ for scalable solutions.'
+          'Core B2B services for the sports betting industry: real-time odds and event data for bookmakers, admin dashboards in Angular and NestJS, a microservice architecture on RabbitMQ, MongoDB and Redis.'
+        ),
+        descriptionIt: createRichText(
+          'Servizi B2B per il settore delle scommesse sportive: quote e dati in tempo reale per i bookmaker, dashboard amministrative in Angular e NestJS, microservizi su RabbitMQ, MongoDB e Redis.'
         ),
       },
     },
     {
-      sys: { id: 'job3' },
+      sys: { id: 'job-deltatre' },
       fields: {
-        companyName: 'IT Partner Italia',
-        period: '2021',
+        companyName: 'Frontend Developer | Deltatre',
+        period: '2022 - 2025',
         description: createRichText(
-          'Maintained an e-commerce platform for the Whirlpool group\nWorked with VTEX, React, GraphQL, and CSS to deliver quality solutions'
+          'High-traffic public websites for the International Cricket Council, LIV Golf, Atalanta B.C., Al Ahli SFC and the NWSL, in Next.js, TypeScript and Tailwind CSS, plus the frontend of a proprietary headless CMS.'
+        ),
+        descriptionIt: createRichText(
+          "Siti pubblici ad alto traffico per l'International Cricket Council, LIV Golf, Atalanta B.C., Al Ahli SFC e la NWSL, in Next.js, TypeScript e Tailwind CSS, più il frontend di un headless CMS proprietario."
         ),
       },
     },
     {
-      sys: { id: 'job4' },
+      sys: { id: 'job-reply' },
       fields: {
-        companyName: 'Paradigma',
-        period: '2020 - 2022',
+        companyName: 'Front End Developer | Blue Reply (Client: Whirlpool)',
+        period: '2021 - 2022',
         description: createRichText(
-          'Built interactive advertising banners for mobile devices (MRAID) with Beintoo.\nBuilt a web app for enterprise mobility management for Telepass.\nKey technologies: React, Redux Toolkit, Preact, JavaScript, DOM, HTML, CSS-in-JS, Swiper.js, and Google Maps API.'
+          'Custom storefront components in React on VTEX IO for the Whirlpool e-commerce platform, with server-side rendering for load times and SEO.'
+        ),
+        descriptionIt: createRichText(
+          "Componenti custom per lo storefront e-commerce di Whirlpool con React su VTEX IO, con server-side rendering per tempi di caricamento e SEO."
+        ),
+      },
+    },
+    {
+      sys: { id: 'job-paradigma' },
+      fields: {
+        companyName: 'Frontend Developer | Paradigma (Client: Telepass)',
+        period: '2020 - 2021',
+        description: createRichText(
+          'A B2B dashboard for Telepass to manage corporate mobility and fleet services, in React with Redux Toolkit and RTK Query.'
+        ),
+        descriptionIt: createRichText(
+          'Una dashboard B2B per Telepass per la gestione della mobilità aziendale e dei servizi per le flotte, in React con Redux Toolkit e RTK Query.'
         ),
       },
     },
   ],
-  works: [
-    {
-      sys: { id: 'work1' },
-      fields: {
-        title: 'Bollette Calcio',
-        link: 'https://example.com', // Placeholder as link wasn't explicit in scrape
-        description: createRichText(
-          'Bollette Calcio is a web app allowing fake bets on the most popular soccer/football championships. Includes also a poker section and an AI-powered betting assistant. Server made with Nest.js, using Redis for caching and storing tokens, and MySql as db to store tickets and user data. Client made with React'
-        ),
-        image: {
-          sys: { id: '1' },
-          fields: {
-            title: 'Bollette Calcio',
-            description: 'A snapshot of the Bollette Calcio app',
-            file: {
-              url: 'https://images.ctfassets.net/t1zavav918it/3X6LHpBbeusmYJj4MkgK18/e3f4bdaff47d61d816f830c6d81ce887/image.png?w=800&h=270&q=50&fm=png',
-              details: { size: 1000, image: { width: 600, height: 400 } },
-              fileName: 'image.png',
-              contentType: 'image/png',
-            },
-          },
-        },
-      },
-    },
-    {
-      sys: { id: 'work2' },
-      fields: {
-        title: 'Casa Mons. Michele Cosentino',
-        link: 'https://example.com',
-        description: createRichText(
-          'Casa Michele Cosentino is a website showcasing a nursing home for the elderly, highlighting all its strengths with a simple yet engaging design. The site is built with Gatsby.'
-        ),
-        image: {
-          sys: { id: '1' },
-          fields: {
-            title: 'Casa Mons. Michele Cosentino',
-            description:
-              'A snapshot of the Casa Mons. Michele Cosentino website',
-            file: {
-              url: 'https://images.ctfassets.net/t1zavav918it/3X6LHpBbeusmYJj4MkgK18/e3f4bdaff47d61d816f830c6d81ce887/image.png?w=800&h=270&q=50&fm=png',
-              details: { size: 1000, image: { width: 600, height: 400 } },
-              fileName: 'image.png',
-              contentType: 'image/png',
-            },
-          },
-        },
-      },
-    },
-    {
-      sys: { id: 'work3' },
-      fields: {
-        title: 'Schedule Mate',
-        link: 'https://example.com',
-        description: createRichText(
-          "Schedule Mate is a service that allows professionals to provide their clients with a calendar through which the clients can book an appointment. Appointments are saved in the professional's Google Calendar, while appointment requests are received through a Telegram channel, which allows the professional to save the appointment to their calendar with the click of a button."
-        ),
-        image: {
-          sys: { id: '1' },
-          fields: {
-            title: 'Schedule Mate',
-            description: 'A snapshot of the Schedule Mate app',
-            file: {
-              url: 'https://images.ctfassets.net/t1zavav918it/3X6LHpBbeusmYJj4MkgK18/e3f4bdaff47d61d816f830c6d81ce887/image.png?w=800&h=270&q=50&fm=png',
-              details: { size: 1000, image: { width: 600, height: 400 } },
-              fileName: 'image.png',
-              contentType: 'image/png',
-            },
-          },
-        },
-      },
-    },
-    {
-      sys: { id: 'work4' },
-      fields: {
-        title: 'Private Chef Catania',
-        link: 'https://example.com',
-        description: createRichText(
-          'Private Chef Catania is a landing page built with Gatsby that promotes the services of a home chef. Features: A form that sends a request for information to the designated Telegram channel. Fetching the latest Google reviews. Menu, Gallery, Biography populated through the Contentful platform.'
-        ),
-        image: {
-          sys: { id: '1' },
-          fields: {
-            title: 'Private Chef Catania',
-            description: 'A snapshot of the Private Chef Catania landing page',
-            file: {
-              url: 'https://images.ctfassets.net/t1zavav918it/3X6LHpBbeusmYJj4MkgK18/e3f4bdaff47d61d816f830c6d81ce887/image.png?w=800&h=270&q=50&fm=png',
-              details: { size: 1000, image: { width: 600, height: 400 } },
-              fileName: 'image.png',
-              contentType: 'image/png',
-            },
-          },
-        },
-      },
-    },
-  ],
+  works: mockWorks,
   // Built from SITE.social: empty URLs are skipped so no broken link is rendered.
   contacts: (
     [

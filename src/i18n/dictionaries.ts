@@ -5,10 +5,11 @@ export type Service = {
   id: string;
   title: string;
   body: string;
-  points: string[];
-  // Work slugs shown as examples under the service.
-  examples: string[];
+  // The work shown beside the row: its slug in Contentful.
+  example: string;
 };
+
+export type Step = { title: string; body: string };
 
 export type Dictionary = {
   meta: { title: string; description: string };
@@ -19,24 +20,26 @@ export type Dictionary = {
     contact: string;
     cta: string;
     switchTo: string;
+    skip: string;
+    main: string;
+    menu: string;
+    quick: string;
   };
   hero: {
-    badge: string;
-    role: string;
+    kicker: string;
     headline: string;
-    sub: string;
+    lead: string;
     ctaPrimary: string;
     ctaSecondary: string;
+    floatRow: [string, string];
+    floatTitle: string;
+    portraitAlt: string;
   };
   services: {
     heading: string;
     intro: string;
-    examplesLabel: string;
     items: Service[];
   };
-  testimonials: { heading: string };
-  techStack: { heading: string; categories: string[] };
-  curriculum: { heading: string };
   works: {
     heading: string;
     intro: string;
@@ -51,28 +54,59 @@ export type Dictionary = {
     ctaButton: string;
     next: string;
   };
-  contact: {
+  approach: {
+    label: string;
+    before: string;
+    strong: string;
+    after: string;
+  };
+  about: {
+    experience: string;
+    ongoing: string;
+    fullPath: string;
+    photoAlt: string;
+  };
+  tools: {
     heading: string;
     intro: string;
-    fields: {
-      name: { label: string; placeholder: string; error: string };
-      email: { label: string; placeholder: string; error: string };
-      message: { label: string; placeholder: string; error: string };
+    meta: Record<string, string>;
+  };
+  project: {
+    heading: string;
+    intro: string;
+    stepsLabel: string;
+    steps: Step[];
+    directLabel: string;
+    form: {
+      name: string;
+      nameError: string;
+      email: string;
+      emailError: string;
+      message: string;
+      messageError: string;
+      honeypot: string;
+      submit: string;
+      sending: string;
+      sent: string;
+      failed: string;
+      fix: string;
+      reply: string;
     };
-    submit: string;
-    sending: string;
-    success: string;
-    error: string;
-    direct: string;
-    emailLabel: string;
-    whatsappLabel: string;
-    rights: string;
+  };
+  closing: {
+    heading: string;
+    line: string;
+    lede: string;
+    write: string;
+    trademarks: string;
+    creditsSummary: string;
+    creditsDetail: string;
   };
 };
 
 const en: Dictionary = {
   meta: {
-    title: 'Mirko Torrisi – Freelance Full Stack Developer & AI agents | Catania',
+    title: 'Mirko Torrisi: freelance web developer in Catania for websites, B2B platforms and AI agents',
     description:
       'Freelance full stack developer in Catania, Sicily. I build websites for businesses, B2B web platforms and AI agents with React, Next.js, TypeScript, NestJS and Python.',
   },
@@ -81,131 +115,156 @@ const en: Dictionary = {
     works: 'Work',
     about: 'About',
     contact: 'Contact',
-    cta: "Let's talk",
+    cta: 'Let’s talk about your project',
     switchTo: 'Italiano',
+    skip: 'Skip to content',
+    main: 'Main',
+    menu: 'Menu',
+    quick: 'Quick actions',
   },
   hero: {
-    badge: 'Available for new projects',
-    role: 'Full Stack Developer',
-    headline:
-      'I build websites, web platforms and AI agents that solve real business problems.',
-    sub: 'Freelance developer based in Catania, working with clients in Italy and abroad.',
-    ctaPrimary: 'Start a project',
-    ctaSecondary: 'See my work',
+    kicker: 'Available for new projects',
+    headline: 'Freelance web developer in Catania, Sicily',
+    lead: 'Websites for businesses, B2B platforms and AI agents, from the first call to going live. I have worked with clients in Italy and abroad since 2019.',
+    ctaPrimary: 'Let’s talk about your project',
+    ctaSecondary: 'See the work',
+    floatRow: ['Catania', 'Italy and abroad'],
+    floatTitle: 'I reply within one working day',
+    portraitAlt: 'Mirko Torrisi',
   },
   services: {
     heading: 'Services',
-    intro:
-      'From a fast company website to a custom platform or an AI assistant: one developer from the first call to the production release.',
-    examplesLabel: 'Examples',
+    intro: 'One developer from the first call to going live.',
     items: [
       {
         id: 'websites',
         title: 'Websites for businesses',
-        body: 'Fast, bilingual websites that bring in enquiries, with a CMS you can update yourself.',
-        points: [
-          'Built for search engines and local SEO',
-          'Contact forms that actually reach you',
-          'Content you can edit without calling a developer',
-        ],
-        examples: ['private-chef-catania', 'trialux', 'agm-costruzioni'],
+        body: 'Fast and bilingual, with a CMS you update yourself and a contact form that really reaches you.',
+        example: 'trialux',
       },
       {
         id: 'platforms',
-        title: 'Web platforms & B2B dashboards',
-        body: 'Admin panels, internal tools and data-heavy dashboards, the same kind of work I do for enterprise clients.',
-        points: [
-          'React / Next.js frontends, NestJS or Python backends',
-          'Real-time data, authentication and roles',
-          'Docker, CI/CD and cloud deployment',
-        ],
-        examples: ['bollette-calcio'],
+        title: 'B2B web platforms and dashboards',
+        body: 'Admin panels and internal tools with real-time data, authentication and roles.',
+        example: 'bollette-calcio',
       },
       {
         id: 'ai',
-        title: 'AI agents & automation',
-        body: 'Assistants and agents that connect to your data and tools and take repetitive work off your team.',
-        points: [
-          'Natural-language interfaces on top of your systems',
-          'Document and data processing with LLMs and RAG',
-          'MCP integrations with Claude and other models',
-        ],
-        examples: [
-          'finance-assistant',
-          'fantasy-football-ai-auction',
-          'macchinina',
-        ],
+        title: 'AI agents and automation',
+        body: 'Assistants connected to your data and your tools through MCP, taking repetitive work off your team.',
+        example: 'finance-assistant',
       },
     ],
   },
-  testimonials: { heading: 'What clients say' },
-  techStack: {
-    heading: 'Tech Stack',
-    categories: [
-      'Frontend Ecosystem',
-      'Backend & Architecture',
-      'AI & Emerging Tech',
-      'Database & DevOps',
-      'Workflow & Tools',
-    ],
-  },
-  curriculum: { heading: 'Experience' },
   works: {
-    heading: 'Selected Works',
-    intro: 'Client projects, AI experiments and products I built end to end.',
+    heading: 'Selected work',
+    intro: 'Client projects, AI experiments and products built end to end.',
     view: 'Read the case study',
     categories: {
       client: 'Client work',
       agentic: 'Agentic AI',
       personal: 'Personal project',
     },
-    back: 'Back to portfolio',
-    visit: 'Visit project',
+    back: 'Back to work',
+    visit: 'Visit the project',
     source: 'Source code',
     hindsight: 'What I would do differently today',
     ctaHeading: 'Need something similar?',
-    ctaBody:
-      'Tell me about your project: I usually reply within one working day.',
+    ctaBody: 'Tell me about your project: I usually reply within one working day.',
     ctaButton: 'Get in touch',
     next: 'Next project',
   },
-  contact: {
-    heading: "Let's work together",
-    intro:
-      'Tell me what you need and when. I usually reply within one working day.',
-    fields: {
-      name: {
-        label: 'Name',
-        placeholder: 'Your name',
-        error: 'Please enter your name',
-      },
-      email: {
-        label: 'Email',
-        placeholder: 'you@company.com',
-        error: 'Please enter a valid email',
-      },
-      message: {
-        label: 'Your project',
-        placeholder: 'What do you need, and by when?',
-        error: 'Please write a short message',
-      },
+  approach: {
+    label: 'How I work',
+    before: 'Before I write a line of code I want to understand the problem, the budget and what',
+    strong: 'result',
+    after: 'means for the people who will use what I build.',
+  },
+  about: {
+    experience: 'Experience',
+    ongoing: 'today',
+    fullPath: 'The full path on LinkedIn',
+    photoAlt:
+      'Catania seen from Ognina: the black lava rocks of the shore, pale houses and the snow-capped Etna behind them',
+  },
+  tools: {
+    heading: 'Tools',
+    intro: 'What I work with every day, from the frontend to deployment.',
+    meta: {
+      react: 'Frontend',
+      nextjs: 'Frontend',
+      typescript: 'Language',
+      tailwindcss: 'Styling',
+      angular: 'Frontend',
+      nodejs: 'Backend',
+      nestjs: 'Backend',
+      python: 'Backend',
+      fastapi: 'Backend',
+      graphql: 'API',
+      rabbitmq: 'Messaging',
+      langchain: 'AI',
+      openai: 'AI',
+      claude: 'AI and MCP',
+      mongodb: 'Database',
+      postgres: 'Database',
+      redis: 'Cache',
+      docker: 'DevOps',
+      'google-cloud': 'Cloud',
+      git: 'Versioning',
     },
-    submit: 'Send message',
-    sending: 'Sending…',
-    success: "Thanks! Your message has arrived, I'll get back to you soon.",
-    error:
-      'Something went wrong and your message was not sent. Please try again or contact me directly.',
-    direct: 'Or reach me directly',
-    emailLabel: 'Email',
-    whatsappLabel: 'WhatsApp',
-    rights: 'All rights reserved.',
+  },
+  project: {
+    heading: 'Tell me about your project',
+    intro: 'Write what you need and by when. I come back with a proposal and a quote.',
+    stepsLabel: 'How it goes',
+    steps: [
+      {
+        title: 'First call',
+        body: 'A call to understand the goal, the timing and the budget.',
+      },
+      {
+        title: 'Proposal and quote',
+        body: 'What I build, how long it takes and what it costs, in writing.',
+      },
+      {
+        title: 'Build and launch',
+        body: 'Deliveries in stages you can try, then the release and support.',
+      },
+    ],
+    directLabel: 'Or write to me on',
+    form: {
+      name: 'Name',
+      nameError: 'Write your name.',
+      email: 'Email',
+      emailError: 'Write an email address with an @, like name@company.com.',
+      message: 'Your project',
+      messageError: 'Write two lines on what you need.',
+      honeypot: 'Website (leave this empty)',
+      submit: 'Send the message',
+      sending: 'Sending',
+      sent: 'Your message is in. I reply within one working day.',
+      failed:
+        'Not sent: the connection failed. Your words are still here: try again or write to me on LinkedIn.',
+      fix: '{n} fields to fix.',
+      reply: 'I reply within one working day.',
+    },
+  },
+  closing: {
+    heading: 'Your next project, from the call to launch',
+    line: 'From Sicily, for clients in Italy and abroad.',
+    lede: 'Freelance full stack developer in Catania, Sicily.',
+    write: 'Write to me',
+    trademarks: 'Product names and logos are trademarks of their owners.',
+    creditsSummary: 'Photograph via Wikimedia Commons',
+    creditsDetail:
+      'Catania, Ognina with a view of Etna, by Auregann, CC BY-SA 4.0, via Wikimedia Commons.',
   },
 };
 
 const it: Dictionary = {
   meta: {
     title:
-      'Mirko Torrisi – Sviluppatore web freelance a Catania | Siti, piattaforme e agenti AI',
+      'Mirko Torrisi: sviluppatore web freelance a Catania per siti, piattaforme B2B e agenti AI',
     description:
       'Sviluppatore full stack freelance a Catania. Realizzo siti per aziende, piattaforme web B2B e agenti AI con React, Next.js, TypeScript, NestJS e Python.',
   },
@@ -214,79 +273,50 @@ const it: Dictionary = {
     works: 'Lavori',
     about: 'Chi sono',
     contact: 'Contatti',
-    cta: 'Parliamone',
+    cta: 'Parliamo del tuo progetto',
     switchTo: 'English',
+    skip: 'Vai al contenuto',
+    main: 'Principale',
+    menu: 'Menu',
+    quick: 'Azioni rapide',
   },
   hero: {
-    badge: 'Disponibile per nuovi progetti',
-    role: 'Sviluppatore Full Stack',
-    headline:
-      'Realizzo siti, piattaforme web e agenti AI che risolvono problemi concreti.',
-    sub: 'Sviluppatore freelance a Catania, lavoro con clienti in Italia e all’estero.',
+    kicker: 'Disponibile per nuovi progetti',
+    headline: 'Sviluppatore web freelance a Catania',
+    lead: 'Siti per aziende, piattaforme B2B e agenti AI, dalla prima call alla messa online. Lavoro con clienti in Italia e all’estero dal 2019.',
     ctaPrimary: 'Parliamo del tuo progetto',
     ctaSecondary: 'Guarda i lavori',
+    floatRow: ['Catania', 'Italia ed estero'],
+    floatTitle: 'Rispondo entro un giorno lavorativo',
+    portraitAlt: 'Mirko Torrisi',
   },
   services: {
     heading: 'Servizi',
-    intro:
-      'Dal sito aziendale veloce alla piattaforma su misura o all’assistente AI: un unico sviluppatore dalla prima call alla messa online.',
-    examplesLabel: 'Esempi',
+    intro: 'Un unico sviluppatore dalla prima call alla messa online.',
     items: [
       {
         id: 'websites',
         title: 'Siti web per aziende',
-        body: 'Siti veloci e bilingue che portano richieste di contatto, con un CMS che puoi aggiornare da solo.',
-        points: [
-          'Pensati per Google e per la SEO locale',
-          'Form di contatto che ti arrivano davvero',
-          'Contenuti modificabili senza chiamare uno sviluppatore',
-        ],
-        examples: ['private-chef-catania', 'trialux', 'agm-costruzioni'],
+        body: 'Veloci e bilingui, con un CMS che aggiorni da solo e un form di contatto che arriva davvero.',
+        example: 'trialux',
       },
       {
         id: 'platforms',
         title: 'Piattaforme web e dashboard B2B',
-        body: 'Pannelli di amministrazione, strumenti interni e dashboard con molti dati: lo stesso tipo di lavoro che faccio per clienti enterprise.',
-        points: [
-          'Frontend React / Next.js, backend NestJS o Python',
-          'Dati in tempo reale, autenticazione e ruoli',
-          'Docker, CI/CD e deploy in cloud',
-        ],
-        examples: ['bollette-calcio'],
+        body: 'Pannelli di amministrazione e strumenti interni con dati in tempo reale, autenticazione e ruoli.',
+        example: 'bollette-calcio',
       },
       {
         id: 'ai',
         title: 'Agenti AI e automazione',
-        body: 'Assistenti e agenti che si collegano ai tuoi dati e ai tuoi strumenti e tolgono lavoro ripetitivo al tuo team.',
-        points: [
-          'Interfacce in linguaggio naturale sui tuoi sistemi',
-          'Elaborazione di documenti e dati con LLM e RAG',
-          'Integrazioni MCP con Claude e altri modelli',
-        ],
-        examples: [
-          'finance-assistant',
-          'fantasy-football-ai-auction',
-          'macchinina',
-        ],
+        body: 'Assistenti collegati ai tuoi dati e ai tuoi strumenti via MCP, che tolgono il lavoro ripetitivo al team.',
+        example: 'finance-assistant',
       },
     ],
   },
-  testimonials: { heading: 'Cosa dicono i clienti' },
-  techStack: {
-    heading: 'Tecnologie',
-    categories: [
-      'Frontend',
-      'Backend e architettura',
-      'AI e nuove tecnologie',
-      'Database e DevOps',
-      'Strumenti di lavoro',
-    ],
-  },
-  curriculum: { heading: 'Esperienza' },
   works: {
     heading: 'Lavori selezionati',
-    intro:
-      'Progetti per clienti, esperimenti con l’AI e prodotti realizzati da cima a fondo.',
+    intro: 'Progetti per clienti, esperimenti con l’AI e prodotti realizzati da cima a fondo.',
     view: 'Leggi il caso studio',
     categories: {
       client: 'Lavoro per cliente',
@@ -303,36 +333,91 @@ const it: Dictionary = {
     ctaButton: 'Contattami',
     next: 'Progetto successivo',
   },
-  contact: {
-    heading: 'Lavoriamo insieme',
-    intro:
-      'Scrivimi di cosa hai bisogno e con che tempi. Di solito rispondo entro un giorno lavorativo.',
-    fields: {
-      name: {
-        label: 'Nome',
-        placeholder: 'Il tuo nome',
-        error: 'Inserisci il tuo nome',
-      },
-      email: {
-        label: 'Email',
-        placeholder: 'tu@azienda.it',
-        error: 'Inserisci un’email valida',
-      },
-      message: {
-        label: 'Il tuo progetto',
-        placeholder: 'Di cosa hai bisogno, e entro quando?',
-        error: 'Scrivi un breve messaggio',
-      },
+  approach: {
+    label: 'Come lavoro',
+    before:
+      'Prima di scrivere una riga di codice voglio capire il problema, il budget e cosa significa',
+    strong: 'risultato',
+    after: 'per chi userà quello che costruisco.',
+  },
+  about: {
+    experience: 'Esperienza',
+    ongoing: 'oggi',
+    fullPath: 'Il percorso completo su LinkedIn',
+    photoAlt:
+      'Catania vista da Ognina: la scogliera di pietra lavica, le case chiare e l’Etna innevato sullo sfondo',
+  },
+  tools: {
+    heading: 'Tecnologie',
+    intro: 'Gli strumenti con cui lavoro ogni giorno, dal frontend al deploy.',
+    meta: {
+      react: 'Frontend',
+      nextjs: 'Frontend',
+      typescript: 'Linguaggio',
+      tailwindcss: 'Stili',
+      angular: 'Frontend',
+      nodejs: 'Backend',
+      nestjs: 'Backend',
+      python: 'Backend',
+      fastapi: 'Backend',
+      graphql: 'API',
+      rabbitmq: 'Messaggistica',
+      langchain: 'AI',
+      openai: 'AI',
+      claude: 'AI e MCP',
+      mongodb: 'Database',
+      postgres: 'Database',
+      redis: 'Cache',
+      docker: 'DevOps',
+      'google-cloud': 'Cloud',
+      git: 'Versionamento',
     },
-    submit: 'Invia messaggio',
-    sending: 'Invio in corso…',
-    success: 'Grazie! Il messaggio è arrivato, ti rispondo a breve.',
-    error:
-      'Qualcosa è andato storto e il messaggio non è stato inviato. Riprova oppure contattami direttamente.',
-    direct: 'Oppure contattami direttamente',
-    emailLabel: 'Email',
-    whatsappLabel: 'WhatsApp',
-    rights: 'Tutti i diritti riservati.',
+  },
+  project: {
+    heading: 'Scrivimi del tuo progetto',
+    intro: 'Dimmi di cosa hai bisogno e con che tempi. Ti rispondo con una proposta e un preventivo.',
+    stepsLabel: 'Come procediamo',
+    steps: [
+      {
+        title: 'Prima call',
+        body: 'Una chiamata per capire obiettivo, tempi e budget.',
+      },
+      {
+        title: 'Proposta e preventivo',
+        body: 'Cosa costruisco, in quanto tempo e a quanto, per iscritto.',
+      },
+      {
+        title: 'Sviluppo e messa online',
+        body: 'Consegne a tappe che puoi provare, poi la pubblicazione e il supporto.',
+      },
+    ],
+    directLabel: 'Oppure scrivimi su',
+    form: {
+      name: 'Nome',
+      nameError: 'Scrivi il tuo nome.',
+      email: 'Email',
+      emailError: 'Scrivi un indirizzo email con la @, come nome@azienda.it.',
+      message: 'Il tuo progetto',
+      messageError: 'Scrivi due righe su cosa ti serve.',
+      honeypot: 'Sito web (lascia vuoto questo campo)',
+      submit: 'Invia il messaggio',
+      sending: 'Invio in corso',
+      sent: 'Il messaggio è arrivato. Rispondo entro un giorno lavorativo.',
+      failed:
+        'Non inviato: la connessione è caduta. Il testo è ancora qui: riprova o scrivimi su LinkedIn.',
+      fix: '{n} campi da correggere.',
+      reply: 'Rispondo entro un giorno lavorativo.',
+    },
+  },
+  closing: {
+    heading: 'Il prossimo progetto, dalla call alla messa online',
+    line: 'Dalla Sicilia, per clienti in Italia e all’estero.',
+    lede: 'Sviluppatore full stack freelance a Catania.',
+    write: 'Scrivimi',
+    trademarks: 'Nomi e loghi dei prodotti appartengono ai rispettivi proprietari.',
+    creditsSummary: 'Fotografia via Wikimedia Commons',
+    creditsDetail:
+      'Catania, Ognina con vista sull’Etna, di Auregann, CC BY-SA 4.0, via Wikimedia Commons.',
   },
 };
 

@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { Bricolage_Grotesque, Newsreader } from 'next/font/google';
+import { Hanken_Grotesk, Newsreader } from 'next/font/google';
 import '../globals.css';
-import SmoothScroll from '@/components/SmoothScroll';
 import { SITE } from '@/lib/site';
 import {
   htmlLang,
@@ -14,16 +13,18 @@ import {
 } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 
-const bricolage = Bricolage_Grotesque({
+// The dealt pairing: Newsreader for headlines (optical size axis), Hanken Grotesk for text.
+const newsreader = Newsreader({
   subsets: ['latin'],
-  variable: '--font-bricolage',
+  axes: ['opsz'],
+  style: ['normal', 'italic'],
+  variable: '--font-newsreader',
   display: 'swap',
 });
 
-const newsreader = Newsreader({
+const hanken = Hanken_Grotesk({
   subsets: ['latin'],
-  style: ['normal', 'italic'],
-  variable: '--font-newsreader',
+  variable: '--font-hanken',
   display: 'swap',
 });
 
@@ -94,11 +95,20 @@ export default async function RootLayout({ children, params }: Props) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
 
+  // The font variables sit on <html>, so the design system's :root tokens can read them.
+  // data-type, data-radius, data-buttons and data-motion are the landing's dealt system
+  // (public/assets/system.css); they are inert on pages that do not load it.
   return (
-    <html lang={htmlLang[lang]}>
-      <body className={`${bricolage.variable} ${newsreader.variable}`}>
-        <SmoothScroll>{children}</SmoothScroll>
-      </body>
+    <html
+      lang={htmlLang[lang]}
+      suppressHydrationWarning
+      className={`${newsreader.variable} ${hanken.variable}`}
+      data-type="service"
+      data-radius="soft"
+      data-buttons="block"
+      data-motion=""
+    >
+      <body>{children}</body>
     </html>
   );
 }

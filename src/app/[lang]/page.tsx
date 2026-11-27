@@ -1,19 +1,35 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Header from '@/components/Header';
-import Hero from '@/components/Hero';
-import Services from '@/components/Services';
-import About from '@/components/About';
-import TechStack from '@/components/TechStack';
-import Curriculum from '@/components/Curriculum';
-import Portfolio from '@/components/Portfolio';
-import Testimonials from '@/components/Testimonials';
-import ContactSection from '@/components/Contact';
+import KitHead from '@/components/home/KitHead';
+import KitRuntime from '@/components/home/KitRuntime';
+import SiteNav from '@/components/home/SiteNav';
+import Hero from '@/components/home/Hero';
+import Services from '@/components/home/Services';
+import Works from '@/components/home/Works';
+import Approach from '@/components/home/Approach';
+import About from '@/components/home/About';
+import Tools from '@/components/home/Tools';
+import Project from '@/components/home/Project';
+import Closing from '@/components/home/Closing';
 import JsonLd from '@/components/JsonLd';
 import { getPageData } from '@/lib/contentful';
+import { workSlug } from '@/lib/work-slug';
 import { isLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
+import { SITE } from '@/lib/site';
 
 type Props = { params: Promise<{ lang: string }> };
+
+// The page's kind for the design system's checks: a service page (site-kind other).
+export const metadata: Metadata = {
+  other: { 'page-type': 'service', 'site-kind': 'other' },
+};
+
+// Set before the first paint: the hero's words wait for motion.js instead of flashing (700ms
+// mark), and the moments' CSS may hold what it reveals until 2.5s at most.
+const HEAD_LINE =
+  "document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700);" +
+  "document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)";
 
 export default async function Home({ params }: Props) {
   const { lang } = await params;
@@ -23,27 +39,37 @@ export default async function Home({ params }: Props) {
   const data = await getPageData(lang);
   const aboutSection = data.sections.find((s) => s.fields.sectionId === 'about');
 
+  // Each photograph once: the works shown beside the services stay out of the grid.
+  const shownInServices = new Set(dict.services.items.map((s) => s.example));
+  const gridWorks = data.works
+    .filter((w) => !shownInServices.has(workSlug(w)))
+    .slice(0, 6);
+  const footerWorks = [...data.works.filter((w) => shownInServices.has(workSlug(w))), ...gridWorks.slice(0, 1)];
+
   return (
     <>
-      <Header lang={lang} dict={dict.nav} />
-      <main className="min-h-screen bg-limestone">
-        <JsonLd lang={lang} />
+      <script dangerouslySetInnerHTML={{ __html: HEAD_LINE }} />
+      <KitHead />
+      <JsonLd lang={lang} />
+      <SiteNav lang={lang} dict={dict.nav} />
+      <main id="top">
         <Hero dict={dict.hero} />
         <Services lang={lang} dict={dict.services} works={data.works} />
-        <Portfolio lang={lang} dict={dict.works} works={data.works} />
-        <Testimonials
-          heading={dict.testimonials.heading}
-          testimonials={data.testimonials}
-        />
-        {aboutSection && <About section={aboutSection} />}
-        <TechStack dict={dict.techStack} />
-        <Curriculum heading={dict.curriculum.heading} jobs={data.jobs} />
-        <ContactSection
-          lang={lang}
-          dict={dict.contact}
-          contacts={data.contacts}
-        />
+        <Works lang={lang} dict={dict.works} works={gridWorks} />
+        <Approach dict={dict.approach} />
+        {aboutSection && (
+          <About
+            section={aboutSection}
+            jobs={data.jobs}
+            dict={dict.about}
+            linkedin={SITE.social.linkedin}
+          />
+        )}
+        <Tools dict={dict.tools} />
+        <Project lang={lang} dict={dict.project} contacts={data.contacts} />
       </main>
+      <Closing lang={lang} dict={dict} works={footerWorks} contacts={data.contacts} />
+      <KitRuntime />
     </>
   );
 }

@@ -1,0 +1,63 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f163162470-960.jpg",
+   "files": [
+    "photo-f163162470-500.jpg",
+    "photo-f163162470-960.jpg"
+   ],
+   "id": "f163162470",
+   "alt": "Catania, Ognina with view on the Etna",
+   "by": "Auregann",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Catania,_Ognina_with_view_on_the_Etna.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f154782209-960.jpg",
+   "files": [
+    "photo-f154782209-500.jpg",
+    "photo-f154782209-960.jpg"
+   ],
+   "id": "f154782209",
+   "alt": "View of Catania from Mount Etna, Sicily",
+   "by": "lewispb",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:View_of_Catania_from_Mount_Etna,_Sicily.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f88957833.jpg",
+   "files": [
+    "photo-f88957833-500.jpg",
+    "photo-f88957833-960.jpg",
+    "photo-f88957833.jpg"
+   ],
+   "id": "f88957833",
+   "alt": "Mount Etna, Catania, Sicily",
+   "by": "cattan2011",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mount_Etna,_Catania,_Sicily.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f151794240.jpg",
+   "files": [
+    "photo-f151794240-500.jpg",
+    "photo-f151794240-960.jpg",
+    "photo-f151794240.jpg"
+   ],
+   "id": "f151794240",
+   "alt": "Etna, Catania (Italy)",
+   "by": "1888-stefan",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Etna,_Catania_(Italy).jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

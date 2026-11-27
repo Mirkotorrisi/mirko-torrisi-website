@@ -1,0 +1,16 @@
+# Plan: mirkotorrisi.it landing (tasteskill 2.5)
+
+1. Kind: **service** (site-kind other). Sold: websites for businesses, B2B web platforms and AI agents, by one freelance full stack developer in Catania. Buyer: companies in Italy and abroad. Main action: "Parliamo del tuo progetto" / "Let's talk about your project" -> #project (the enquiry form). Real material: the portrait (public/foto-cv.webp), nine project covers in Contentful, the CMS about text and jobs, LinkedIn and GitHub.
+2. Deal: hero **split** (deal.mjs). Palette: the client's own colours through `start.mjs brand` (limestone #e3e4df, lava #17191b, majolica #1f4fd8: Catania is built from white limestone and black lava stone, and the dealt stone-blueprint is the same warm stone ground with a blue accent). Type: **newsreader** (Newsreader / Hanken Grotesk, display 400), loaded through next/font. Radius soft. Parts: nav-split, footer-dark, close-photo re-dealt to the head row of close-word without the name (no photograph is left: every cover and the portrait are used above), rhythm space, buttons block, mark arc. Moments: **picture-develops** on the Catania photograph in #about, **word-highlight** in the statement section #approach. No effect, ground, loop or scene (kind other). Lenis and GSAP removed: scrolling moves only the two dealt moments.
+3. Screens (1440x900):
+   - hero split, 1: the portrait (people), the kicker, h1 "Sviluppatore web freelance a Catania", lead with 2019, two buttons, the float card. Entrance on load: the name of the trade arrives first, then what to do.
+   - #services peek-list, 1: three services as rows, the photograph of one real project per row (Trialux, Bollette Calcio, Finance Assistant) swapping under the pointer. Picture kind: work.
+   - #works grid, 1: six project covers as 16:9 linked tiles (hover: lift and zoom), the other six works. Picture kind: work. Tablet: three-up by page CSS.
+   - #approach statement, 1: word-highlight on the one sentence about how he works (24 words). Why it moves: the statement lights up word by word as you read it; the one type moment.
+   - #about g2, 2: row 1 the CMS text on span-5 and the Catania stand-in (Ognina, lava rocks, Etna) developing like a print as it enters (picture-develops); row 2 the experience rows (period, company, one line). Picture kind: context.
+   - #tools, 1: 21 real tool icons in a mosaic, each named with its job. Picture kind: real icons.
+   - #project, 1: the enquiry form on the surface panel (posts to the existing Pipedream endpoint), beside it the three steps and the direct links.
+   - footer.closing footer--dark, 1: the close head row (h2, one line, the main button), the name large, four columns as the nav, the legal row with the trademark line and the photograph credit.
+   Sections: 8 (+ nav) -> a long page -> two moments.
+4. Voice: technical-dry, first person ("io" the maker, "tu" the client), facts over adjectives, house words: sito, piattaforma, agente AI, call, preventivo, messa online. No virtue words, no pun, one response-time promise worded once ("Rispondo entro un giorno lavorativo").
+5. Stand-ins to report: the Catania photograph (Wikimedia Commons, Auregann, CC BY-SA 4.0) stands in for a photograph of the desk or studio.

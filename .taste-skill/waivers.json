@@ -1,0 +1,17 @@
+[
+ {
+  "check": "copy-headings",
+  "target": "h2#services-h",
+  "reason": "the page is in Italian: 'Servizi', 'Lavori selezionati' and the project names are section nouns and product names the English noun list cannot read; the English page passes the same check"
+ },
+ {
+  "check": "no-visual",
+  "target": "section#tools",
+  "reason": "the section's visual is twenty real tool icons in their own colours (house rule 7, the service plan's 'real icons for tools a studio really uses'); the check counts only pictures of 120x80 and larger"
+ },
+ {
+  "check": "card-layout",
+  "target": "section#works > div.wrap > div.grid",
+  "reason": "the service plan's work section is a grid of six project photographs as open linked tiles (sections.md: 'work (a grid of 3 to 6 project photographs)'); six identical tiles are the recipe"
+ }
+]

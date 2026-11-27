@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# tasteskill run files (the gate state and waivers stay)
+.taste-skill/chrome-*
+.taste-skill/gate/
+.taste-skill/*.txt
+.taste-skill/*.html
+.taste-skill/*.log
+shots/

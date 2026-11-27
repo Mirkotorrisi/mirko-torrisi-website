@@ -1,0 +1,376 @@
+{
+ "start": "2026-11-27T17:17:36.884Z",
+ "round": 2,
+ "idle": 0,
+ "errors": 0,
+ "status": "pass",
+ "history": [
+  {
+   "at": "2026-11-27T19:05:51.803Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 1,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-27T19:09:07.062Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 1,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-27T19:31:06.524Z",
+   "mode": "manual",
+   "status": "pass",
+   "fails": 0,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-27T19:34:04.604Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": null,
+  "url": "http://localhost:3000/it",
+  "root": null,
+  "kind": "service",
+  "category": "sviluppo di siti, piattaforme web e agenti AI",
+  "primary": "Parliamo del tuo progetto",
+  "rounds": 3,
+  "start": "2026-11-27T17:17:36.884Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "c818c9688fa8b9bf:d2f4e378",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "56d6d16806982179",
+ "page": "http://localhost:3000/it",
+ "found": {
+  "fails": [
+   {
+    "check": "no-visual",
+    "where": "section#tools \"Tecnologie\"",
+    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "section#tools \"Tecnologie\""
+    ]
+   },
+   {
+    "check": "card-layout",
+    "where": "section#works > div.wrap > div.grid \"Macchinina\"",
+    "msg": "6 of 6 cards drawn one way (one panel, ground, placement and fragment): copies of one card",
+    "fix": "a card layout at most twice on a page: build the other sections another way",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "card-layout"
+    ],
+    "wheres": [
+     "section#works > div.wrap > div.grid \"Macchinina\""
+    ]
+   },
+   {
+    "check": "copy-headings",
+    "where": "h2#services-h \"Servizi\"",
+    "msg": "\"Servizi\" names no product, part, place or section (11 headings like it; at most one brand line per page) (and 10 more like it: \"Lavori selezionati\", \"Macchinina\", \"Fantasy Football AI Auct\", \"Local Buddy Travel\", ...)",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "copy-headings"
+    ],
+    "wheres": [
+     "h2#services-h \"Servizi\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "scroll-reveal",
+    "where": "section#approach > div.wrap > p.mo-wh__text \"Prima di scrivere una riga di codice vog\"",
+    "msg": "starts \"color\" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on span.mo-w:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "div.wrap > div.group > div.grid.grid--top > figure.develop.span-6",
+    "msg": "starts an animation (1.6 s) the moment it is scrolled into view (an IntersectionObserver) on img (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-buttons",
+    "where": "header.nav.nav--split > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"Parliamo del tuo progetto\"",
+    "msg": "\"Parliamo del tuo progetto\" does not start with a verb (book, buy, try, start, get, see...) (and 1 more like it: \"Invia il messaggio\")",
+    "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#about / section#tools",
+    "msg": "347px between these sections, +51% against the median 230px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#contact-form / footer#contact",
+    "msg": "340px between these sections, +34% against the median 253px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "div.grid > a.tile.tile--wide:nth-of-type(6) > div.tile__media > img \"image.png\"",
+    "msg": "7 photographs in more than one look: lightness from 0.22 to 0.78; saturation from 0.04 to 0.43; the odd one out is image.png",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-credit",
+    "where": "(the page text)",
+    "msg": "1 library source (wikimedia): the page credits wikimedia; confirm each shows the client's own product, place or people",
+    "fix": "confirm the library photograph shows the client's own product, place or people; otherwise replace it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "header.nav.nav--split > div.wrap.nav__bar > a.nav__logo \"Mirko Torrisi\"",
+    "msg": "\"Mirko Torrisi\" opens a section headed \"Sviluppatore web freelance a Catania\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(4) > a.nav__link \"Contatti\"",
+    "msg": "\"Contatti\" opens a section headed \"Scrivimi del tuo progetto\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "orphan",
+    "where": "section#tools > div.wrap > ul.ic-grid.ic-grid--mosaic > li.ic-cell:nth-of-type(10) \"GraphQL API\"",
+    "msg": "its last line holds only \"API\" (and 2 more like it: \"LangChain AI\", \"OpenAI AI\")",
+    "fix": "rebalance the text (text-wrap: pretty, or a shorter line) so the last line holds more than one short word",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-current",
+    "where": "header.nav.nav--split",
+    "msg": "the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+    "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav.nav--split > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary:nth-of-type(2) \"parliamo del tuo progetto\"",
+    "msg": "\"parliamo del tuo progetto\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cta",
+    "where": "section#tools \"Tecnologie\"",
+    "msg": "a section over 1.5 screens long with no link or button in it",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#top > section.hero.hero--split / section#services",
+    "msg": "121px between these sections, -34% against the median 183px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "proximity",
+    "where": "section#works > div.wrap > div.grid \"Macchinina\"",
+    "msg": "the rows sit 12px apart, about as close as a picture to its own caption (16px): a caption reads with the row below",
+    "fix": "set the gap between rows at twice the gap between a picture and its caption or more",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "hole",
+    "where": "section#about \"Chi sono\"",
+    "msg": "an empty hole 304x216px inside the section (26% of the screen's height), with content above and below it",
+    "fix": "close the empty space: move the content together, or give the space the visual it lacks",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "hole",
+    "where": "section#contact-form \"Scrivimi del tuo progetto\"",
+    "msg": "an empty hole 168x224px inside the section (27% of the screen's height), with content above and below it",
+    "fix": "close the empty space: move the content together, or give the space the visual it lacks",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "div.group > div.grid.grid--top > figure.develop.span-6 > img \"photo-f163162470-500.jpg\"",
+    "msg": "8 photographs in more than one look: lightness from 0.23 to 0.82; saturation from 0.03 to 0.45; the odd one out is photo-f163162470-500.jpg",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "empty-area",
+    "where": "footer#contact \"Il prossimo progetto, dalla call alla me\"",
+    "msg": "39% of the section is empty: 608px of empty rows between its content, in its 1544px of rows (WARN over 35%, FAIL over 50%)",
+    "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 109,
+   "layout": 3
+  }
+ },
+ "open": [],
+ "waived": [
+  {
+   "check": "no-visual",
+   "where": "section#tools \"Tecnologie\"",
+   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "section#tools \"Tecnologie\""
+   ],
+   "reason": "the section's visual is twenty real tool icons in their own colours (house rule 7, the service plan's 'real icons for tools a studio really uses'); the check counts only pictures of 120x80 and larger"
+  },
+  {
+   "check": "card-layout",
+   "where": "section#works > div.wrap > div.grid \"Macchinina\"",
+   "msg": "6 of 6 cards drawn one way (one panel, ground, placement and fragment): copies of one card",
+   "fix": "a card layout at most twice on a page: build the other sections another way",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "card-layout"
+   ],
+   "wheres": [
+    "section#works > div.wrap > div.grid \"Macchinina\""
+   ],
+   "reason": "the service plan's work section is a grid of six project photographs as open linked tiles (sections.md: 'work (a grid of 3 to 6 project photographs)'); six identical tiles are the recipe"
+  },
+  {
+   "check": "copy-headings",
+   "where": "h2#services-h \"Servizi\"",
+   "msg": "\"Servizi\" names no product, part, place or section (11 headings like it; at most one brand line per page) (and 10 more like it: \"Lavori selezionati\", \"Macchinina\", \"Fantasy Football AI Auct\", \"Local Buddy Travel\", ...)",
+   "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "copy-headings"
+   ],
+   "wheres": [
+    "h2#services-h \"Servizi\""
+   ],
+   "reason": "the page is in Italian: 'Servizi', 'Lavori selezionati' and the project names are section nouns and product names the English noun list cannot read; the English page passes the same check"
+  }
+ ],
+ "warnCount": 19,
+ "at": "2026-11-27T19:31:06.525Z"
+}

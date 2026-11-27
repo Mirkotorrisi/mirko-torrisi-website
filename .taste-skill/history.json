@@ -1,0 +1,21 @@
+{
+ "palettes": [],
+ "types": [],
+ "dealt": [
+  "newsreader",
+  "red-hat",
+  "gabarito"
+ ],
+ "moments": [
+  {
+   "id": "picture-develops",
+   "at": "2026-11-27T17:17:37.028Z",
+   "seed": "d2e21749"
+  },
+  {
+   "id": "word-highlight",
+   "at": "2026-11-27T17:17:37.028Z",
+   "seed": "d2e21749"
+  }
+ ]
+}
