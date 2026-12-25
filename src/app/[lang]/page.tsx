@@ -3,10 +3,10 @@ import { notFound } from 'next/navigation';
 import KitHead from '@/components/home/KitHead';
 import KitRuntime from '@/components/home/KitRuntime';
 import SiteNav from '@/components/home/SiteNav';
-import Hero from '@/components/home/Hero';
 import Services from '@/components/home/Services';
 import Works from '@/components/home/Works';
-import Approach from '@/components/home/Approach';
+import AgentSlot from '@/components/story/AgentSlot';
+import Story from '@/components/story/Story';
 import About from '@/components/home/About';
 import Tools from '@/components/home/Tools';
 import Project from '@/components/home/Project';
@@ -29,7 +29,9 @@ export const metadata: Metadata = {
 // mark), and the moments' CSS may hold what it reveals until 2.5s at most.
 const HEAD_LINE =
   "document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700);" +
-  "document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)";
+  "document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500);" +
+  // the story's pinned layout, decided before the first paint so nothing jumps (StoryStage confirms it)
+  "if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('story-live')";
 
 export default async function Home({ params }: Props) {
   const { lang } = await params;
@@ -53,10 +55,10 @@ export default async function Home({ params }: Props) {
       <JsonLd lang={lang} />
       <SiteNav lang={lang} dict={dict.nav} />
       <main id="top">
-        <Hero dict={dict.hero} />
+        <Story lang={lang} hero={dict.hero} story={dict.story} />
+        <AgentSlot />
         <Services lang={lang} dict={dict.services} works={data.works} />
         <Works lang={lang} dict={dict.works} works={gridWorks} />
-        <Approach dict={dict.approach} />
         {aboutSection && (
           <About
             section={aboutSection}

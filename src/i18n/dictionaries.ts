@@ -31,9 +31,11 @@ export type Dictionary = {
     lead: string;
     ctaPrimary: string;
     ctaSecondary: string;
-    floatRow: [string, string];
-    floatTitle: string;
-    portraitAlt: string;
+  };
+  story: {
+    // To be written: one claim for each chapter (creativity, solidity, intelligence).
+    claims: [string, string, string];
+    skip: string;
   };
   services: {
     heading: string;
@@ -54,17 +56,12 @@ export type Dictionary = {
     ctaButton: string;
     next: string;
   };
-  approach: {
-    label: string;
-    before: string;
-    strong: string;
-    after: string;
-  };
   about: {
     experience: string;
     ongoing: string;
     fullPath: string;
     photoAlt: string;
+    portraitAlt: string;
   };
   tools: {
     heading: string;
@@ -128,9 +125,10 @@ const en: Dictionary = {
     lead: 'Websites for businesses, B2B platforms and AI agents, from the first call to going live. I have worked with clients in Italy and abroad since 2019.',
     ctaPrimary: 'Let’s talk about your project',
     ctaSecondary: 'See the work',
-    floatRow: ['Catania', 'Italy and abroad'],
-    floatTitle: 'I reply within one working day',
-    portraitAlt: 'Mirko Torrisi',
+  },
+  story: {
+    claims: ['[CLAIM 1]', '[CLAIM 2]', '[CLAIM 3]'],
+    skip: 'Skip the story',
   },
   services: {
     heading: 'Services',
@@ -174,18 +172,13 @@ const en: Dictionary = {
     ctaButton: 'Get in touch',
     next: 'Next project',
   },
-  approach: {
-    label: 'How I work',
-    before: 'Before I write a line of code I want to understand the problem, the budget and what',
-    strong: 'result',
-    after: 'means for the people who will use what I build.',
-  },
   about: {
     experience: 'Experience',
     ongoing: 'today',
     fullPath: 'The full path on LinkedIn',
     photoAlt:
       'Catania seen from Ognina: the black lava rocks of the shore, pale houses and the snow-capped Etna behind them',
+    portraitAlt: 'Mirko Torrisi',
   },
   tools: {
     heading: 'Tools',
@@ -257,7 +250,7 @@ const en: Dictionary = {
     trademarks: 'Product names and logos are trademarks of their owners.',
     creditsSummary: 'Photograph via Wikimedia Commons',
     creditsDetail:
-      'Catania, Ognina with a view of Etna, by Auregann, CC BY-SA 4.0, via Wikimedia Commons.',
+      'Catania, Ognina with a view of Etna, by Auregann, CC BY-SA 4.0, via Wikimedia Commons. Venus de Milo: 3D scan by Statens Museum for Kunst, public domain. Brain: after Gray’s Anatomy, plate 728, public domain.',
   },
 };
 
@@ -286,9 +279,10 @@ const it: Dictionary = {
     lead: 'Siti per aziende, piattaforme B2B e agenti AI, dalla prima call alla messa online. Lavoro con clienti in Italia e all’estero dal 2019.',
     ctaPrimary: 'Parliamo del tuo progetto',
     ctaSecondary: 'Guarda i lavori',
-    floatRow: ['Catania', 'Italia ed estero'],
-    floatTitle: 'Rispondo entro un giorno lavorativo',
-    portraitAlt: 'Mirko Torrisi',
+  },
+  story: {
+    claims: ['[CLAIM 1]', '[CLAIM 2]', '[CLAIM 3]'],
+    skip: 'Salta la storia',
   },
   services: {
     heading: 'Servizi',
@@ -333,19 +327,13 @@ const it: Dictionary = {
     ctaButton: 'Contattami',
     next: 'Progetto successivo',
   },
-  approach: {
-    label: 'Come lavoro',
-    before:
-      'Prima di scrivere una riga di codice voglio capire il problema, il budget e cosa significa',
-    strong: 'risultato',
-    after: 'per chi userà quello che costruisco.',
-  },
   about: {
     experience: 'Esperienza',
     ongoing: 'oggi',
     fullPath: 'Il percorso completo su LinkedIn',
     photoAlt:
       'Catania vista da Ognina: la scogliera di pietra lavica, le case chiare e l’Etna innevato sullo sfondo',
+    portraitAlt: 'Mirko Torrisi',
   },
   tools: {
     heading: 'Tecnologie',
@@ -417,7 +405,7 @@ const it: Dictionary = {
     trademarks: 'Nomi e loghi dei prodotti appartengono ai rispettivi proprietari.',
     creditsSummary: 'Fotografia via Wikimedia Commons',
     creditsDetail:
-      'Catania, Ognina con vista sull’Etna, di Auregann, CC BY-SA 4.0, via Wikimedia Commons.',
+      'Catania, Ognina con vista sull’Etna, di Auregann, CC BY-SA 4.0, via Wikimedia Commons. Venere di Milo: scansione 3D dello Statens Museum for Kunst, pubblico dominio. Cervello: dalla tavola 728 dell’Anatomia di Gray, pubblico dominio.',
   },
 };
 

@@ -14,6 +14,10 @@ updates:
       time: "08:00"
       timezone: "Europe/Rome"
     open-pull-requests-limit: 10
+    # three is 0.x: its minor versions break the API and must not be merged by themselves.
+    ignore:
+      - dependency-name: "three"
+      - dependency-name: "@types/three"
     groups:
       minor-and-patch:
         applies-to: version-updates

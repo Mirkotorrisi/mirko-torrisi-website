@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   },
   // The dev badge is a fixed element on the page: off, so local screenshots match production.
   devIndicators: false,
+  experimental: {
+    agentUpgrade: 'security',
+  },
   async redirects() {
     return [
       // The site lives under /it and /en. Temporary, so the default language

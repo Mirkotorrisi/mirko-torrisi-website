@@ -2,6 +2,7 @@
 /* The landing is built on its own design system (public/assets): its class names (start-7, span-6...)
    must not be read as Tailwind utilities, so its components are left out of the scan. */
 @source not "../components/home";
+@source not "../components/story";
 @source not "../../public/assets";
 @source not "../../.taste-skill";
 @source not "../../shots";
