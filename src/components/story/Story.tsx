@@ -11,7 +11,8 @@ type Props = {
 };
 
 // The home's opening: one pinned stage, three chapters driven by the scroll. The words are real HTML
-// and stand on their own; without script, WebGL or motion they are three plain blocks.
+// and stand on their own; without script, WebGL or motion they are three plain blocks,
+// each with the last frame of its chapter (story__still, in story.css).
 export default function Story({ lang, hero, story }: Props) {
   const [one, two, three] = story.claims;
   return (
@@ -43,6 +44,7 @@ export default function Story({ lang, hero, story }: Props) {
             data-out={T.lift[1]}
           >
             <h2>{one}</h2>
+            <div className="story__still story__still--venus" />
           </section>
           <section
             className="story__text"
@@ -50,6 +52,7 @@ export default function Story({ lang, hero, story }: Props) {
             data-out={T.dissolve[1]}
           >
             <h2>{two}</h2>
+            <div className="story__still story__still--castle" />
           </section>
           <section
             className="story__text"
@@ -57,6 +60,7 @@ export default function Story({ lang, hero, story }: Props) {
             data-out={T.end}
           >
             <h2>{three}</h2>
+            <div className="story__still story__still--brain" />
           </section>
         </div>
         <div className="wrap story__skip">

@@ -1,4 +1,5 @@
-/* The story. Without .story-live (no script, no WebGL, reduced motion) it is plain text in the page. */
+/* The story. Without .story-live (no script, no WebGL, reduced motion) it is
+   plain text in the page, each claim beside its chapter's last frame. */
 .story {
   position: relative;
 }
@@ -13,16 +14,72 @@
   max-width: 34rem;
 }
 .story__text + .story__text {
-  margin-top: 64px;
+  display: grid;
+  grid-template-columns: 38fr 62fr;
+  align-items: center;
+  column-gap: 48px;
+  max-width: none;
+  margin-top: 96px;
+}
+/* The last frame of each chapter, shot from the scenes themselves (t = 2.5, 6.2, 11.75) on a transparent
+   ground: shoot them again when a scene changes. Backgrounds and not <img>: hidden under .story-live they
+   are never downloaded, while the kit's system.js turns every lazy <img> into an eager one. */
+.story__still {
+  --tall: min(76svh, 720px);
+  justify-self: center;
+  width: min(100%, var(--tall) * (var(--ratio)));
+  aspect-ratio: var(--ratio);
+  background: center / contain no-repeat;
+}
+.story__still--venus {
+  --ratio: 860 / 1450;
+  background-image: url('/story/venus.webp');
+  background-image: image-set(
+    url('/story/venus-small.webp') 1x,
+    url('/story/venus.webp') 2x
+  );
+}
+.story__still--castle {
+  --ratio: 1600 / 979;
+  background-image: url('/story/castle.webp');
+  background-image: image-set(
+    url('/story/castle-small.webp') 1x,
+    url('/story/castle.webp') 2x
+  );
+}
+.story__still--brain {
+  --ratio: 1600 / 1125;
+  background-image: url('/story/brain.webp');
+  background-image: image-set(
+    url('/story/brain-small.webp') 1x,
+    url('/story/brain.webp') 2x
+  );
+}
+.story-live .story__still {
+  display: none;
 }
 .story__text > * + * {
   margin-top: 20px;
+}
+.story__text > .story__still {
+  margin-top: 0;
 }
 .story__text > .btn-row {
   margin-top: 32px;
 }
 .story__kicker {
   font-weight: 500;
+}
+
+@media (max-width: 899px) {
+  .story__text + .story__text {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+    margin-top: 72px;
+  }
+  .story__still {
+    --tall: 62svh;
+  }
 }
 
 .story-live .story {
@@ -53,10 +110,12 @@
   pointer-events: none;
 }
 .story-live .story__text {
+  display: block;
   position: absolute;
   left: 0;
   top: 50%;
   width: 38%;
+  max-width: 34rem;
   margin: 0;
   translate: 0 -50%;
   pointer-events: auto;
