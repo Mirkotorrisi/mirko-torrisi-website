@@ -1,6 +1,8 @@
 import {
+  FrontSide,
   BoxGeometry,
   Color,
+  DoubleSide,
   DirectionalLight,
   DynamicDrawUsage,
   Euler,
@@ -20,18 +22,20 @@ import {
 } from 'three';
 import { T, clamp, ease, lerp, rand, region, seg, smooth } from '../timeline';
 import { buildCastle, frontBricks } from './castle';
-import { buildSculpture, voxels } from './sculpture';
+import { HEIGHT, buildStone, loadVenus, voxels } from './sculpture';
 
 export type Quad = number[]; // x1 y1 x2 y2 x3 y3 x4 y4 in CSS pixels
 
 const STONE = new Color('#6d7275');
+const STATUE = new Color('#abaeab');
 const PARTS = ['#4a4f52', '#cfd0c8', '#b3b6b0', '#1f4fd8'].map(
   (c) => new Color(c)
 );
 const WINDOW = 0.13; // the share of the building time one brick is on the move
 
 // The one WebGL canvas: sculpture and castle.
-export function createStage3D(canvas: HTMLCanvasElement, light: boolean) {
+export async function createStage3D(canvas: HTMLCanvasElement, light: boolean) {
+  const venus = await loadVenus(light);
   const renderer = new WebGLRenderer({
     canvas,
     alpha: true,
@@ -49,7 +53,8 @@ export function createStage3D(canvas: HTMLCanvasElement, light: boolean) {
   sun.target.position.set(0, 6, 0);
   sun.castShadow = !light;
   sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.normalBias = 0.05;
+  sun.shadow.normalBias = 0.06;
+  sun.shadow.bias = -0.0015;
   Object.assign(sun.shadow.camera, {
     left: -20,
     right: 20,
@@ -66,18 +71,26 @@ export function createStage3D(canvas: HTMLCanvasElement, light: boolean) {
   floor.receiveShadow = true;
   scene.add(floor);
 
-  const sculpture = buildSculpture(light);
-  const statue = new Mesh(
-    sculpture.geometry,
-    new MeshStandardMaterial({ color: STONE, roughness: 0.85 })
-  );
-  statue.castShadow = statue.receiveShadow = true;
-  statue.frustumCulled = false;
-  scene.add(statue);
+  const stone = buildStone(venus, light);
+  const marble = new MeshStandardMaterial({ color: STATUE, roughness: 0.8 });
+  const rock = new MeshStandardMaterial({
+    color: STATUE,
+    roughness: 0.95,
+    flatShading: true,
+    side: DoubleSide,
+  });
+  marble.shadowSide = rock.shadowSide = FrontSide;
+  const statue = new Mesh(venus, marble);
+  const block = new Mesh(stone.geometry, rock);
+  for (const m of [statue, block]) {
+    m.castShadow = m.receiveShadow = true;
+    m.frustumCulled = false;
+    scene.add(m);
+  }
 
   const castle = buildCastle(light);
   const N = castle.length;
-  const lump = voxels(sculpture.final, N);
+  const lump = voxels(venus, N);
   const bricks = new InstancedMesh(
     new BoxGeometry(2, 1, 1),
     new MeshStandardMaterial({ roughness: 0.7 }),
@@ -148,7 +161,7 @@ export function createStage3D(canvas: HTMLCanvasElement, light: boolean) {
         lerp(sz, 0.97, side)
       );
       bricks.setMatrixAt(i, m.compose(p, q.setFromEuler(e), s));
-      bricks.setColorAt(i, c.copy(STONE).lerp(tint[i], side));
+      bricks.setColorAt(i, c.copy(STATUE).lerp(STONE, up).lerp(tint[i], side));
     }
     bricks.instanceMatrix.needsUpdate = true;
     bricks.instanceColor!.needsUpdate = true;
@@ -163,8 +176,13 @@ export function createStage3D(canvas: HTMLCanvasElement, light: boolean) {
     const mix = (a: number, b: number, c2: number, d: number) =>
       lerp(lerp(lerp(a, b, open), c2, climb), d, flat);
     const small = light ? 0.8 : 1;
-    const y = mix(5, 7.5 * small, 8.2 * small, 6 * small);
-    const viewH = mix(11.5, 21, 21, 15 * small);
+    const y = mix(HEIGHT / 2, 7.5 * small, 8.2 * small, 6 * small);
+    const viewH = mix(
+      lerp(12.9, 11.7, ease(t, [0.8, 2.3])),
+      21,
+      21,
+      15 * small
+    );
     const viewW = mix(9, 24 * small, 27 * small, 23 * small);
     const az = mix(0.15, 0.62, 0.38, 0);
     const el = mix(0.1, 0.36, 0.26, 0);
@@ -209,10 +227,10 @@ export function createStage3D(canvas: HTMLCanvasElement, light: boolean) {
       if (fade <= 0) return; // chapter 3: the GPU rests
       const grown = seg(t, T.brickify);
       statue.visible = grown < 1;
-      if (statue.visible) {
-        sculpture.update(seg(t, T.sculpt));
-        statue.rotation.y = turn(t);
-      }
+      const carved = seg(t, T.sculpt);
+      block.visible = carved < 1;
+      if (block.visible) stone.update(carved);
+      statue.rotation.y = block.rotation.y = turn(t);
       placeBricks(t);
       floorMat.opacity = 0.16 * (1 - ease(t, T.frontal));
       aim(t, W, H);

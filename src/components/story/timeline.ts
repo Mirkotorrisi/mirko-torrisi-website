@@ -11,17 +11,13 @@ export const T = {
   outline: [6.6, 6.85], // the 2D outlines appear on the bricks
   dissolve: [6.75, 7.0], // the 3D fades under them
   cells: [7.0, 7.4], // outlines -> cells of the matrices
-  panels: [
-    [7.35, 8.05], // matrices
-    [8.05, 8.9], // attention
-    [8.9, 9.6], // gradient descent
-    [9.6, 10.15], // next token
-    [10.15, 10.7], // embeddings
-    [10.7, 11.3], // agent
-  ],
-  board: [11.3, 11.65], // the whole board
-  brain: [11.6, 12.95], // everything migrates
-  end: 13.4,
+  matrices: [7.4, 8.0], // A x B = C
+  toAttention: [8.05, 8.45],
+  attention: [8.45, 9.15],
+  toBowl: [9.2, 9.65], // the map of weights -> level lines, already in the brain's shape
+  descent: [9.65, 10.25],
+  brain: [10.2, 11.35], // the level lines -> the folds
+  end: 11.75,
 } as const;
 
 export type Range = readonly [number, number];

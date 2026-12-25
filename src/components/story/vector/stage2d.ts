@@ -1,14 +1,34 @@
-import { T, clamp, ease, lerp, rand, region, seg, smooth } from '../timeline';
-import { GAP, PH, PW, buildBoard } from './board';
-import { brainSegments } from './brain';
+import {
+  type Range,
+  T,
+  clamp,
+  ease,
+  lerp,
+  rand,
+  region,
+  seg,
+  smooth,
+} from '../timeline';
+import {
+  type Drawing,
+  attention,
+  brainCurves,
+  brainWeights,
+  field,
+  fissures,
+  matrices,
+} from './board';
+import { type Curve, MIN } from './brain';
+import { type Morph, cut, pair } from './strokes';
 
 type Quad = number[];
-type View = { cx: number; cy: number; w: number; h: number };
 
 const INK = '#17191b',
   ACCENT = '#1f4fd8';
+const VIEW = { w: 106, h: 84 };
 
-// Chapter 3 on a 2D canvas, from the castle's outlines to the brain.
+// Chapter 3 on a 2D canvas: the castle's outlines become matrices, the matrices the attention map, the
+// map the level lines of a bowl, and the bowl a brain.
 export function createStage2D(
   canvas: HTMLCanvasElement,
   lang: 'it' | 'en',
@@ -16,70 +36,127 @@ export function createStage2D(
   font: string
 ) {
   const ctx = canvas.getContext('2d')!;
-  const board = buildBoard(lang, narrow);
-  const { segs, labels, fills, movers } = board;
-  const mid = [board.w / 2, board.h / 2];
-  const BS = narrow ? 1.05 : 1.3; // the brain's size on the board
+  const N = narrow ? 1500 : 2600;
+  const base = narrow ? 1 : 1.25;
 
-  // Each segment and each number gets its place in the brain. Pairing by position from left to right
-  // keeps the flight short; some noise mixes the drawings together.
-  const homes = brainSegments(segs.length);
-  while (homes.length < segs.length) homes.push(homes[homes.length - 1]);
-  const byX = (x: (i: number) => number, noise: number, n: number) => {
-    const key = Array.from(
-      { length: n },
-      (_, i) => x(i) + (rand(i) - 0.5) * noise
-    );
-    return key.map((_, i) => i).sort((a, b) => key[a] - key[b]);
-  };
-  const from = byX((i) => segs[i].x1, board.w * 0.5, segs.length);
-  const to = byX((i) => homes[i][0], 30, segs.length);
-  const target: number[][] = [];
-  from.forEach((si, k) => {
-    const h = homes[to[k]].map((v, j) => mid[j % 2] + v * BS);
-    const g = segs[si];
-    const same =
-      (g.x2 - g.x1) * (h[2] - h[0]) + (g.y2 - g.y1) * (h[3] - h[1]) >= 0;
-    target[si] = same ? h : [h[2], h[3], h[0], h[1]];
-  });
-  const dots = labels.map((_, i) => {
-    const h = homes[Math.floor(rand(i + 7) * homes.length)];
-    return [mid[0] + h[0] * BS, mid[1] + h[1] * BS];
+  const one = matrices(),
+    two = attention(lang),
+    bowl = field();
+  const sOne = cut(one.curves, N),
+    sTwo = cut(two.curves, N),
+    sBowl = cut(bowl.curves, N),
+    sBrain = cut(brainCurves, N);
+  const across = (x: number, y: number): [number, number] => [x, y];
+  // around the minimum, starting from the forehead, then from the centre outwards
+  const around = (x: number, y: number): [number, number] => [
+    Math.atan2(y - MIN[1], x - MIN[0]),
+    Math.hypot(x - MIN[0], (y - MIN[1]) * 1.4),
+  ];
+  const toTwo = pair(sOne, sTwo, across);
+  const toBowl = pair(sTwo, sBowl, around);
+  const toBrain = pair(sBowl, sBrain, around);
+  let fromCastle: Morph | undefined;
+
+  // the numbers of the attention become points on the level lines, then on the folds
+  const dots = two.numbers.map((_, i) => {
+    const k = Math.floor(((i + rand(i)) / two.numbers.length) * N);
+    return [
+      toBrain.a[k * 4],
+      toBrain.a[k * 4 + 1],
+      toBrain.b[k * 4],
+      toBrain.b[k * 4 + 1],
+    ];
   });
 
   let W = 1,
     H = 1,
     dpr = 1;
   let quads: Quad[] = [];
+  let X = (x: number) => x,
+    Y = (y: number) => y,
+    k = 1;
 
-  const panelView = (p: number): View => {
-    const [x, y] = board.origin(p);
-    return { cx: x + PW / 2, cy: y + PH / 2, w: PW + 6, h: PH + 6 };
+  const unit = () => {
+    const r = region(W, H, T.end);
+    k = Math.min(r.w / VIEW.w, r.h / VIEW.h);
+    X = (x) => r.x + r.w / 2 + (x - 50) * k;
+    Y = (y) => r.y + r.h / 2 + (y - 40) * k;
   };
-  const whole: View = {
-    cx: mid[0],
-    cy: mid[1],
-    w: board.w + GAP / 2,
-    h: board.h + GAP / 2,
-  };
-  const brainView: View = { cx: mid[0], cy: mid[1], w: 178 * BS, h: 156 * BS };
-  const mix = (a: View, b: View, k: number): View => ({
-    cx: lerp(a.cx, b.cx, k),
-    cy: lerp(a.cy, b.cy, k),
-    w: lerp(a.w, b.w, k),
-    h: lerp(a.h, b.h, k),
-  });
 
-  function view(t: number): View {
-    let v = panelView(0);
-    for (let p = 1; p < 6; p++)
-      v = mix(
-        v,
-        panelView(p),
-        ease(t, [T.panels[p][0] - 0.04, T.panels[p][0] + 0.12])
-      );
-    v = mix(v, whole, ease(t, T.board));
-    return mix(v, brainView, ease(t, T.brain));
+  // The strokes of one passage at p in 0..1. `pixels`: its start is already in screen pixels.
+  function strokes(m: Morph, p: number, weights?: number[], pixels = false) {
+    const width = new Map<number, number[]>();
+    for (let i = 0; i < N; i++) {
+      const g = smooth(clamp(p * 1.5 - m.delay[i] * 0.5)),
+        o = i * 4;
+      const w = weights
+        ? Math.round(
+            lerp(base, weights[m.curve[i]] * (narrow ? 0.75 : 1), g) * 5
+          ) / 5
+        : base;
+      let list = width.get(w);
+      if (!list) width.set(w, (list = []));
+      // middle, direction and length travel apart, so a stroke turns without shrinking
+      const [ax, ay, bx, by] = pixels
+        ? m.a.subarray(o, o + 4)
+        : [X(m.a[o]), Y(m.a[o + 1]), X(m.a[o + 2]), Y(m.a[o + 3])];
+      const [cx, cy, dx, dy] = [
+        X(m.b[o]),
+        Y(m.b[o + 1]),
+        X(m.b[o + 2]),
+        Y(m.b[o + 3]),
+      ];
+      const from = Math.atan2(by - ay, bx - ax);
+      let turn = Math.atan2(dy - cy, dx - cx) - from;
+      if (turn > Math.PI) turn -= 2 * Math.PI;
+      if (turn < -Math.PI) turn += 2 * Math.PI;
+      const half =
+        lerp(Math.hypot(bx - ax, by - ay), Math.hypot(dx - cx, dy - cy), g) *
+        (0.5 + 0.5 * Math.sin(g * Math.PI));
+      const vx = Math.cos(from + turn * g) * half,
+        vy = Math.sin(from + turn * g) * half;
+      const x = lerp(ax + bx, cx + dx, g) / 2,
+        y = lerp(ay + by, cy + dy, g) / 2;
+      list.push(x - vx, y - vy, x + vx, y + vy);
+    }
+    ctx.strokeStyle = INK;
+    for (const [w, l] of width) {
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      for (let i = 0; i < l.length; i += 4) {
+        ctx.moveTo(l[i], l[i + 1]);
+        ctx.lineTo(l[i + 2], l[i + 3]);
+      }
+      ctx.stroke();
+    }
+  }
+
+  const text = (
+    s: string,
+    x: number,
+    y: number,
+    size: number,
+    mono?: boolean
+  ) => {
+    ctx.font = `${mono ? 400 : 500} ${size * k}px ${mono ? 'ui-monospace, Menlo, monospace' : font}`;
+    ctx.fillText(s, X(x), Y(y));
+  };
+  const shown = (u: number, a: number) => clamp((u * 1.08 - a) / 0.08);
+
+  // what stands inside a drawing while it plays: the tinted cells and the words
+  function inside(d: Drawing, u: number, alpha: number) {
+    if (alpha <= 0) return;
+    ctx.fillStyle = ACCENT;
+    for (const c of d.cells) {
+      ctx.globalAlpha = c.alpha * shown(u, c.a) * alpha;
+      ctx.fillRect(X(c.x), Y(c.y), c.w * k, c.h * k);
+    }
+    for (const w of d.words) {
+      ctx.globalAlpha = shown(u, w.a) * alpha;
+      ctx.fillStyle = w.accent ? ACCENT : INK;
+      text(w.s, w.x, w.y, w.size, w.mono);
+    }
+    ctx.globalAlpha = 1;
   }
 
   function draw(t: number) {
@@ -88,144 +165,132 @@ export function createStage2D(
     if (!on) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = narrow ? 1 : 1.25;
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
 
-    const r = region(W, H, t),
-      v = view(t);
-    const k = Math.min(r.w / v.w, r.h / v.h);
-    const X = (x: number) => r.x + r.w / 2 + (x - v.cx) * k;
-    const Y = (y: number) => r.y + r.h / 2 + (y - v.cy) * k;
+    const p0 = seg(t, T.cells),
+      p1 = seg(t, T.toAttention),
+      p2 = seg(t, T.toBowl),
+      p3 = seg(t, T.brain);
+    const out = (r: Range) => 1 - seg(t, [r[0], r[0] + (r[1] - r[0]) * 0.35]);
+    const uOne = seg(t, T.matrices),
+      uTwo = seg(t, T.attention),
+      uBowl = seg(t, T.descent);
+    const inOne = seg(t, [T.cells[1] - 0.12, T.cells[1]]);
 
-    // the castle's front turns into the cells of the matrices
-    const cellsIn = seg(t, T.cells);
-    if (cellsIn < 1) {
-      ctx.strokeStyle = INK;
+    if (p0 <= 0) {
+      // still the castle: its bricks' outlines, exactly over the 3D
       ctx.globalAlpha = seg(t, T.outline);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = base;
       ctx.beginPath();
-      quads.forEach((quad, i) => {
-        const c = (i % board.cells) * 4;
-        const m = smooth(clamp(cellsIn * 1.5 - rand(i) * 0.5));
-        for (let j = 0; j < 4; j++) {
-          const g = segs[c + j];
-          const x = lerp(quad[j * 2], X(g.x1), m),
-            y = lerp(quad[j * 2 + 1], Y(g.y1), m);
-          if (j) ctx.lineTo(x, y);
-          else ctx.moveTo(x, y);
-        }
+      for (const q of quads) {
+        ctx.moveTo(q[0], q[1]);
+        for (let j = 2; j < 8; j += 2) ctx.lineTo(q[j], q[j + 1]);
         ctx.closePath();
-      });
+      }
       ctx.stroke();
       ctx.globalAlpha = 1;
+      return;
     }
 
-    const back = ease(t, T.board);
-    const u = T.panels.map(([a, b]) => seg(t, [a + 0.06, b - 0.12]));
-    // alone while it plays, faded while the next ones play, back with the whole board
-    const shown = T.panels.map((range, p) =>
-      p === 5 ? 1 : Math.max(1 - ease(t, [range[1] - 0.1, range[1]]), back)
+    inside(one, uOne, Math.min(inOne, out(T.toAttention)));
+    inside(
+      two,
+      uTwo,
+      Math.min(
+        seg(t, [T.toAttention[1] - 0.12, T.toAttention[1]]),
+        out(T.toBowl)
+      )
     );
-    const brain = seg(t, T.brain);
-    const away = 1 - seg(brain, [0, 0.22]);
-    const grow = (p: number, a: number) => clamp((u[p] * 1.12 - a) / 0.12);
+    inside(
+      bowl,
+      uBowl,
+      Math.min(seg(t, [T.toBowl[1] - 0.12, T.toBowl[1]]), out(T.brain))
+    );
 
-    if (away > 0) {
-      ctx.fillStyle = ACCENT;
-      for (const f of fills) {
-        const g = grow(f.p, f.a);
-        if (g <= 0) continue;
-        ctx.globalAlpha = f.alpha * g * shown[f.p] * away;
-        ctx.fillRect(
-          X(f.x),
-          Y(f.y),
-          f.w * k * (f.h < 8 && f.p === 3 ? g : 1),
-          f.h * k
-        );
-      }
-    }
+    if (p1 <= 0) strokes(fromCastle!, p0, undefined, true);
+    else if (p2 <= 0) strokes(toTwo, p1);
+    else if (p3 <= 0) strokes(toBowl, p2);
+    else strokes(toBrain, p3, brainWeights);
 
-    // lines: one path per colour and opacity
-    const paths = new Map<string, number[]>();
-    segs.forEach((g, i) => {
-      const cell = i < board.cells * 4;
-      const w = cell ? (cellsIn >= 1 ? 1 : 0) : grow(g.p, g.a);
-      const alpha = shown[g.p];
-      if (w <= 0 || alpha <= 0) return;
-      let { x1, y1 } = g;
-      let x2 = lerp(x1, g.x2, w),
-        y2 = lerp(y1, g.y2, w);
-      if (brain > 0) {
-        const m = smooth(clamp(brain * 1.6 - rand(i + 3) * 0.6));
-        const h = target[i];
-        const arc = Math.sin(m * Math.PI) * (rand(i + 5) - 0.5) * 50;
-        const nx = -(h[1] - y1),
-          ny = h[0] - x1,
-          l = Math.hypot(nx, ny) || 1;
-        const dx = (nx / l) * arc,
-          dy = (ny / l) * arc;
-        [x1, y1, x2, y2] = [
-          lerp(x1, h[0], m) + dx,
-          lerp(y1, h[1], m) + dy,
-          lerp(x2, h[2], m) + dx,
-          lerp(y2, h[3], m) + dy,
-        ];
-      }
-      const key = `${g.c}|${alpha.toFixed(2)}`;
-      let list = paths.get(key);
-      if (!list) paths.set(key, (list = []));
-      list.push(X(x1), Y(y1), X(x2), Y(y2));
-    });
-    for (const [key, l] of paths) {
-      const [c, alpha] = key.split('|');
-      ctx.strokeStyle = c === '1' ? ACCENT : INK;
-      ctx.globalAlpha = Number(alpha);
+    // the deep fissures fill with ink when the brain is there
+    const deep = ease(p3, [0.86, 1]);
+    if (deep > 0) {
+      ctx.globalAlpha = deep;
+      ctx.fillStyle = INK;
       ctx.beginPath();
-      for (let i = 0; i < l.length; i += 4) {
-        ctx.moveTo(l[i], l[i + 1]);
-        ctx.lineTo(l[i + 2], l[i + 3]);
+      for (const f of fissures) {
+        f.forEach(([x, y], i) =>
+          i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))
+        );
+        ctx.closePath();
       }
-      ctx.stroke();
+      ctx.fill();
     }
 
-    // numbers and words: they travel too, and end as points on the folds
-    ctx.textBaseline = 'middle';
-    labels.forEach((d, i) => {
-      const g = grow(d.p, d.a) * shown[d.p];
-      if (g <= 0) return;
-      const m = brain > 0 ? smooth(clamp(brain * 1.6 - rand(i + 11) * 0.6)) : 0;
-      const x = X(lerp(d.x, dots[i][0], m)),
-        y = Y(lerp(d.y, dots[i][1], m));
-      ctx.fillStyle = d.c || m > 0.6 ? ACCENT : INK;
-      const word = 1 - seg(m, [0.45, 0.9]);
+    // numbers of the matrices: they leave towards the attention's
+    if (p1 < 1) {
+      one.numbers.forEach((d, i) => {
+        const g = smooth(p1),
+          to = two.numbers[(i * 7) % two.numbers.length];
+        ctx.globalAlpha =
+          Math.min(inOne, shown(uOne, d.a)) * (1 - seg(p1, [0.35, 0.8]));
+        ctx.fillStyle = INK;
+        text(
+          d.s,
+          lerp(d.x, to.x, g),
+          lerp(d.y, to.y, g),
+          lerp(d.size, to.size, g),
+          true
+        );
+      });
+    }
+    // numbers of the attention -> points on the level lines -> points on the folds
+    two.numbers.forEach((d, i) => {
+      const alpha = shown(uTwo, d.a);
+      if (alpha <= 0) return;
+      const g = ease(p2, [0.1 * rand(i), 0.8 + 0.2 * rand(i)]),
+        b = ease(p3, [0.25 * rand(i), 0.75 + 0.25 * rand(i + 9)]);
+      const x = lerp(lerp(d.x, dots[i][0], g), dots[i][2], b),
+        y = lerp(lerp(d.y, dots[i][1], g), dots[i][3], b);
+      const word = 1 - seg(g, [0.4, 0.8]);
       if (word > 0) {
-        ctx.globalAlpha = g * word;
-        ctx.textAlign = d.align;
-        const size = d.size * k * lerp(1, 0.6, m);
-        ctx.font = `${d.mono ? 400 : 500} ${size}px ${d.mono ? 'ui-monospace, Menlo, monospace' : font}`;
-        ctx.fillText(d.s, x, y);
+        ctx.globalAlpha = alpha * word;
+        ctx.fillStyle = INK;
+        text(d.s, x, y, d.size, true);
       }
       if (word < 1) {
-        ctx.globalAlpha = g * (1 - word);
+        ctx.globalAlpha = alpha * (1 - word);
+        ctx.fillStyle = ACCENT;
         ctx.beginPath();
-        ctx.arc(x, y, narrow ? 1.6 : 2.4, 0, 7);
+        ctx.arc(X(x), Y(y), narrow ? 2 : 3.2, 0, 7);
         ctx.fill();
       }
     });
 
-    for (const mv of movers) {
-      const g = seg(u[mv.p], [mv.from, mv.to]);
-      const alpha = Math.min(1, g * 20) * shown[mv.p] * away;
-      if (alpha <= 0) continue;
-      const [ox, oy] = board.origin(mv.p);
-      const at = g * (mv.path.length - 1),
-        i = Math.min(mv.path.length - 2, Math.floor(at));
-      const x = lerp(mv.path[i][0], mv.path[i + 1][0], at - i),
-        y = lerp(mv.path[i][1], mv.path[i + 1][1], at - i);
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = ACCENT;
+    // the descent: the path so far and the point at its end
+    const trail = uBowl > 0 ? 1 - seg(p3, [0.5, 0.8]) : 0;
+    if (trail > 0) {
+      const path: Curve = bowl.path;
+      const at = seg(uBowl, [0.05, 0.9]) * (path.length - 1),
+        last = Math.min(path.length - 2, Math.floor(at));
+      const x = lerp(path[last][0], path[last + 1][0], at - last),
+        y = lerp(path[last][1], path[last + 1][1], at - last);
+      ctx.globalAlpha = trail;
+      ctx.strokeStyle = ctx.fillStyle = ACCENT;
+      ctx.lineWidth = base * 1.6;
       ctx.beginPath();
-      ctx.arc(X(ox + x), Y(oy + y), 1.5 * k, 0, 7);
+      path
+        .slice(0, last + 1)
+        .forEach(([a, b], i) =>
+          i ? ctx.lineTo(X(a), Y(b)) : ctx.moveTo(X(a), Y(b))
+        );
+      ctx.lineTo(X(x), Y(y));
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(X(x), Y(y), (narrow ? 5 : 8) * Math.min(1, uBowl * 12), 0, 7);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -238,10 +303,22 @@ export function createStage2D(
       dpr = Math.min(devicePixelRatio, 2);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
+      unit();
     },
-    // Where the castle's front stands on the screen at a given moment (from the 3D camera).
-    setOutlines(q: Quad[]) {
+    // Where the castle's front stands on the screen while the camera turns.
+    follow(q: Quad[]) {
       quads = q;
+    },
+    // Where it stops: the strokes of the matrices start from there.
+    settle(q: Quad[]) {
+      quads = q;
+      const sides = q.flatMap((c) =>
+        [0, 2, 4, 6].map((j): Curve => [
+          [c[j], c[j + 1]],
+          [c[(j + 2) % 8], c[(j + 3) % 8]],
+        ])
+      );
+      fromCastle = pair(cut(sides, N), sOne, across);
     },
     render: draw,
   };

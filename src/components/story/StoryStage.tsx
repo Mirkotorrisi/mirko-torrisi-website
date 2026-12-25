@@ -94,7 +94,8 @@ export default function StoryStage({ lang }: { lang: Locale }) {
         const light = innerWidth < 900;
         const gl = document.createElement('canvas');
         const flat = document.createElement('canvas');
-        const three = createStage3D(gl, light);
+        const three = await createStage3D(gl, light);
+        if (!alive) return three.dispose();
         const two = createStage2D(
           flat,
           lang,
@@ -110,14 +111,11 @@ export default function StoryStage({ lang }: { lang: Locale }) {
           const [w, h] = [stage.offsetWidth, stage.offsetHeight];
           three.resize(w, h);
           two.resize(w, h);
-          two.setOutlines(three.outlines(T.cells[0]));
+          two.settle(three.outlines(T.cells[0]));
         };
         render = (t) => {
           // while the camera still turns, the outlines follow it
-          if (t > T.outline[0] && t < T.frontal[1])
-            two.setOutlines(three.outlines(t));
-          else if (t >= T.frontal[1] && t < T.cells[1])
-            two.setOutlines(three.outlines(T.cells[0]));
+          if (t > T.outline[0] && t < T.cells[0]) two.follow(three.outlines(t));
           three.render(t);
           two.render(t);
         };

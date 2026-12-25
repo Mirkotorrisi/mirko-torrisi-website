@@ -250,7 +250,7 @@ const en: Dictionary = {
     trademarks: 'Product names and logos are trademarks of their owners.',
     creditsSummary: 'Photograph via Wikimedia Commons',
     creditsDetail:
-      'Catania, Ognina with a view of Etna, by Auregann, CC BY-SA 4.0, via Wikimedia Commons.',
+      'Catania, Ognina with a view of Etna, by Auregann, CC BY-SA 4.0, via Wikimedia Commons. Venus de Milo: 3D scan by Statens Museum for Kunst, public domain. Brain: after Gray’s Anatomy, plate 728, public domain.',
   },
 };
 
@@ -405,7 +405,7 @@ const it: Dictionary = {
     trademarks: 'Nomi e loghi dei prodotti appartengono ai rispettivi proprietari.',
     creditsSummary: 'Fotografia via Wikimedia Commons',
     creditsDetail:
-      'Catania, Ognina con vista sull’Etna, di Auregann, CC BY-SA 4.0, via Wikimedia Commons.',
+      'Catania, Ognina con vista sull’Etna, di Auregann, CC BY-SA 4.0, via Wikimedia Commons. Venere di Milo: scansione 3D dello Statens Museum for Kunst, pubblico dominio. Cervello: dalla tavola 728 dell’Anatomia di Gray, pubblico dominio.',
   },
 };
 

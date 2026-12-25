@@ -26,7 +26,7 @@
 }
 
 .story-live .story {
-  --story-screens: 13.4; /* the scroll's length: change this to slow the story down or speed it up */
+  --story-screens: 11.75; /* the scroll's length: change this to slow the story down or speed it up */
   height: calc((var(--story-screens) + 1) * 100svh);
 }
 .story-live .story__stage {
@@ -76,7 +76,7 @@
 
 @media (max-width: 899px) {
   .story-live .story {
-    --story-screens: 9;
+    --story-screens: 8;
   }
   .story-live .story__text {
     top: calc(var(--nav) + 28px);
