@@ -19,7 +19,9 @@ export default function Closing({ lang, dict, works, contacts }: Props) {
 
   return (
     <footer
-      className="footer closing footer--dark ground-inverse g2m"
+      className="footer closing ground-base g2m"
+      data-room="venus"
+      data-color="#ffcf33"
       id="contact"
       aria-labelledby="close-h"
     >
@@ -34,6 +36,9 @@ export default function Closing({ lang, dict, works, contacts }: Props) {
               {nav.cta}
             </a>
           </div>
+          <p className="close__word" aria-hidden="true">
+            {SITE.name}
+          </p>
         </div>
         <div className="closing__links">
           <div className="grid">
@@ -57,7 +62,9 @@ export default function Closing({ lang, dict, works, contacts }: Props) {
               <ul>
                 {works.map((work) => (
                   <li key={work.sys.id}>
-                    <a href={localePath(lang, `/works/${workSlug(work)}`)}>{work.fields.title}</a>
+                    <a href={localePath(lang, `/works/${workSlug(work)}`)}>
+                      {work.fields.title}
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -83,7 +90,11 @@ export default function Closing({ lang, dict, works, contacts }: Props) {
                 </li>
                 {contacts.map((contact) => (
                   <li key={contact.sys.id}>
-                    <a href={contact.fields.linkTo} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={contact.fields.linkTo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       {contact.fields.name}
                     </a>
                   </li>
@@ -93,7 +104,8 @@ export default function Closing({ lang, dict, works, contacts }: Props) {
           </div>
           <div className="footer__legal">
             <span>
-              &copy; {new Date().getFullYear()} {SITE.name}. {closing.trademarks}
+              &copy; {new Date().getFullYear()} {SITE.name}.{' '}
+              {closing.trademarks}
             </span>
             <details className="credits">
               <summary>{closing.creditsSummary}</summary>

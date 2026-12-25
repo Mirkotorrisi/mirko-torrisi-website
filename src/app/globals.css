@@ -1,47 +1,64 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 /* The landing is built on its own design system (public/assets): its class names (start-7, span-6...)
    must not be read as Tailwind utilities, so its components are left out of the scan. */
-@source not "../components/home";
-@source not "../components/story";
-@source not "../../public/assets";
-@source not "../../.taste-skill";
-@source not "../../shots";
+@source not '../components/home';
+@source not '../components/story';
+@source not '../components/rooms';
+@source not '../content';
+@source not '../../public/assets';
+@source not '../../.taste-skill';
+@source not '../../shots';
 
-/* Catania is built from black lava stone and white limestone. The same tokens feed the
-   landing's design system (public/assets, see src/components/home/KitHead.tsx) and the
-   Tailwind utilities of the project pages. */
+/* The project pages wear the project's own colours, type and corners: the page sets the --room-* values
+   (src/content/rooms.ts), the names below are the Tailwind utilities. */
 @theme inline {
-  --color-limestone: #e3e4df;
-  --color-limestone-deep: #d3d5ce;
-  --color-lava: #17191b;
-  --color-lava-soft: #222528;
-  --color-basalt: #4a4f52;
-  --color-ash: #a9adaa;
-  --color-majolica: #1f4fd8;
-  --color-majolica-light: #8fa8ff;
-  --color-lemon: #f0d24a;
+  --color-limestone: var(--room-bg, #ffcf33);
+  --color-limestone-deep: var(--room-surface, #ffe07a);
+  --color-lava: var(--room-ink, #17191b);
+  --color-basalt: var(--room-muted, #4b4113);
+  --color-ash: color-mix(
+    in oklab,
+    var(--room-bg, #ffcf33) 85%,
+    var(--room-ink, #17191b)
+  );
+  --color-majolica: var(--room-action, #17191b);
+  --color-on-majolica: var(--room-on-action, #ffcf33);
 
-  --font-display: var(--font-newsreader), Georgia, serif;
+  --font-display:
+    var(--room-font, var(--font-bricolage)), system-ui, sans-serif;
   --font-body: var(--font-hanken), system-ui, sans-serif;
+  --radius-room: var(--room-radius, 20px);
+  --radius-button: var(--room-button, 8px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
 /* Base styles for the project pages. They sit in the base layer on purpose: on the landing the
    design system's own stylesheets (unlayered) take over body, focus and type. */
 @layer base {
   :root {
-    --focus: var(--color-majolica);
+    --focus: var(--room-action, #17191b);
   }
 
   .on-lava {
-    --focus: var(--color-majolica-light);
+    --focus: var(--room-bg, #ffcf33);
   }
 
   body {
-    background: var(--color-limestone);
-    color: var(--color-lava);
-    font-family: var(--font-body);
+    background: var(--room-bg, #ffcf33);
+    color: var(--room-ink, #17191b);
+    font-family: var(--font-hanken), system-ui, sans-serif;
     font-size: 1.0625rem;
     line-height: 1.6;
+  }
+
+  :is(h1, h2) {
+    font-weight: var(--room-weight, var(--display-weight, 700)) !important;
+    text-transform: var(--room-case, none);
   }
 
   :focus-visible {

@@ -11,6 +11,8 @@ import Story from '@/components/story/Story';
 import About from '@/components/home/About';
 import Tools from '@/components/home/Tools';
 import Project from '@/components/home/Project';
+import Rooms from '@/components/rooms/Rooms';
+import '@/components/rooms/rooms.css';
 import Closing from '@/components/home/Closing';
 import JsonLd from '@/components/JsonLd';
 import { getPageData } from '@/lib/contentful';
@@ -31,6 +33,8 @@ export const metadata: Metadata = {
 const HEAD_LINE =
   "document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700);" +
   "document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500);" +
+  // the page's colours follow the section in view (Rooms keeps them)
+  "if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('rooms');document.documentElement.dataset.room='venus'}" +
   // the story's pinned layout, decided before the first paint so nothing jumps (StoryStage confirms it)
   "if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('story-live')";
 
@@ -77,6 +81,7 @@ export default async function Home({ params }: Props) {
         <Project lang={lang} dict={dict.project} contacts={data.contacts} />
       </main>
       <Closing lang={lang} dict={dict} works={footerWorks} contacts={data.contacts} />
+      <Rooms />
       <KitRuntime />
     </>
   );

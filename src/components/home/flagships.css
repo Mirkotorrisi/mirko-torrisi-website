@@ -17,7 +17,7 @@
   width: min(100%, (100svh - 192px) * 0.82);
   padding: 40px 34% 40px 32px;
   border-radius: var(--r-lg);
-  background: #0b0f14;
+  background: var(--surface);
 }
 .pitch {
   position: relative;
@@ -199,19 +199,9 @@
   }
 }
 
-/* five covers left in the grid of works: two wide, then three */
-@media (min-width: 1024px) {
-  #works .grid--five > .tile:nth-child(-n + 2) {
-    grid-column: auto / span 6;
-  }
-  #works .grid--five > .tile:nth-child(-n + 2) .tile__media {
-    aspect-ratio: 2.2;
-  }
-}
-
 /* a short laptop screen: these sections grow instead of cutting their last rows */
 @media (min-width: 1280px) and (max-height: 859px) {
-  main > :is(#tiria, #finance, #works).section {
+  main > :is(#tiria, #finance).section {
     height: auto;
     min-height: calc(var(--h, 1) * 100svh);
   }

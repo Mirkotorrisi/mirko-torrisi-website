@@ -1,4 +1,5 @@
 import { preloadModule } from 'react-dom';
+import { roomsCss } from '@/content/rooms';
 
 // The landing's design system: the kit in public/assets (tasteskill 2.5, unchanged files), loaded
 // as plain stylesheets and modules. React hoists these links into <head> in this order.
@@ -24,8 +25,7 @@ const PRELOAD = [
   '/assets/moments/picture-develops/moment.js',
 ];
 
-// The palette is the site's own (Catania's limestone, lava stone and majolica blue), printed by
-// `start.mjs brand`; the pairing is the dealt one (Newsreader / Hanken Grotesk), served by next/font
+// The first palette is only the fallback: each section's colours are in src/content/rooms.ts; the pairing is Bricolage Grotesque / Hanken Grotesk, served by next/font
 // through the variables on <html>.
 const ROOT = `
 :root {
@@ -33,10 +33,10 @@ const ROOT = `
   --p-accent: #1f4fd8; --p-accent-ink: #e3e4df; --p-action: #1f4fd8; --p-action-ink: #e3e4df;
   --p-inv-bg: #17191b; --p-inv-surface: #232526; --p-inv-ink: #e3e4df; --p-inv-muted: #8e8f8d;
   --p-inv-accent: #e3e4df; --p-inv-accent-ink: #17191b; --p-inv-action: #e3e4df; --p-inv-action-ink: #17191b;
-  --font-display: var(--font-newsreader), "Newsreader", Georgia, serif;
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", system-ui, sans-serif;
   --font-text: var(--font-hanken), "Hanken Grotesk", system-ui, sans-serif;
-  --display-weight: 400;
-  --display-tracking: -0.018em;
+  --display-weight: 700;
+  --display-tracking: -0.04em;
   --display-tracking-xl: -0.025em;
   --ly-scale: 1.06;
 }`;
@@ -48,14 +48,10 @@ const PAGE = `
   /* the phone: the main action stays in the hero and the menu sheet, as with the kit's action bar */
   .nav:not(.is-open) .nav__actions { display: none; }
   .nav:not(.is-open) .nav__actions + .nav__toggle { margin-left: auto; }
-  #services .section-head > p, #works .section-head > p, #services .rows__value { display: none; }
+  #services .section-head > p, #services .rows__value { display: none; }
   #services .frame--split { --ratio: 56.25%; }
   #services .grid.fill { flex: 0 0 auto; align-content: start; }
 }
-#works .section-head--row > p { flex: 0 0 calc(50% - var(--gutter) / 2); max-width: none; }
-@media (max-width: 1023px) { #works .section-head--row > p { flex: 1 1 100%; } }
-@media (max-width: 639px) { #works .grid > .tile { grid-column: auto / span 6; } #works .tile h3 { font-size: var(--t-body); } }
-@media (min-width: 640px) and (max-width: 799px) { #works .grid > .tile { grid-column: auto / span 4; } }
 .develop { margin: 0; border-radius: var(--r-lg); overflow: hidden; height: 560px; }
 .develop > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 1279px) { .develop { height: auto; aspect-ratio: 4 / 3; } }
@@ -95,7 +91,7 @@ export default function KitHead() {
         <link key={href} rel="stylesheet" href={href} precedence={`kit-${i}`} />
       ))}
       <style href="kit-root" precedence="kit-9">
-        {ROOT + PAGE}
+        {ROOT + PAGE + roomsCss}
       </style>
     </>
   );

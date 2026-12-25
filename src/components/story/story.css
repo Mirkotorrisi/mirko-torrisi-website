@@ -8,7 +8,7 @@
   display: none;
 }
 .story__words {
-  padding-block: calc(var(--nav) + 48px) 48px;
+  padding-block: calc(var(--nav)) 0;
 }
 .story__text {
   max-width: 34rem;
@@ -19,7 +19,13 @@
   align-items: center;
   column-gap: 48px;
   max-width: none;
-  margin-top: 96px;
+  margin-top: 0;
+}
+/* each chapter's own ground, out to the edges of the screen */
+html:not(.story-live) .story__text {
+  padding-block: 72px;
+  box-shadow: 0 0 0 100vmax var(--bg);
+  clip-path: inset(0 -100vmax);
 }
 /* The last frame of each chapter, shot from the scenes themselves (t = 2.5, 6.2, 11.75) on a transparent
    ground: shoot them again when a scene changes. Backgrounds and not <img>: hidden under .story-live they
@@ -75,7 +81,6 @@
   .story__text + .story__text {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 28px;
-    margin-top: 72px;
   }
   .story__still {
     --tall: 62svh;
@@ -110,6 +115,7 @@
   pointer-events: none;
 }
 .story-live .story__text {
+  background: none;
   display: block;
   position: absolute;
   left: 0;

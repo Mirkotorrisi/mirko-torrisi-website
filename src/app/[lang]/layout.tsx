@@ -1,6 +1,14 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { Hanken_Grotesk, Newsreader } from 'next/font/google';
+import {
+  Barlow_Condensed,
+  Bricolage_Grotesque,
+  Hanken_Grotesk,
+  Inter,
+  Lora,
+  Outfit,
+  Urbanist,
+} from 'next/font/google';
 import '../globals.css';
 import { SITE } from '@/lib/site';
 import {
@@ -13,12 +21,10 @@ import {
 } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 
-// The dealt pairing: Newsreader for headlines (optical size axis), Hanken Grotesk for text.
-const newsreader = Newsreader({
+// Bricolage Grotesque for headlines, Hanken Grotesk for text.
+const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
-  axes: ['opsz'],
-  style: ['normal', 'italic'],
-  variable: '--font-newsreader',
+  variable: '--font-bricolage',
   display: 'swap',
 });
 
@@ -27,6 +33,42 @@ const hanken = Hanken_Grotesk({
   variable: '--font-hanken',
   display: 'swap',
 });
+
+// The projects' own faces (src/content/rooms.ts): not preloaded, each is fetched when its project is on the page.
+const barlow = Barlow_Condensed({
+  subsets: ['latin'],
+  weight: '700',
+  variable: '--font-barlow',
+  display: 'swap',
+  preload: false,
+});
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+  preload: false,
+});
+const urbanist = Urbanist({
+  subsets: ['latin'],
+  variable: '--font-urbanist',
+  display: 'swap',
+  preload: false,
+});
+const lora = Lora({
+  subsets: ['latin'],
+  variable: '--font-lora',
+  display: 'swap',
+  preload: false,
+});
+const outfit = Outfit({
+  subsets: ['latin'],
+  variable: '--font-outfit',
+  display: 'swap',
+  preload: false,
+});
+const fonts = [bricolage, hanken, barlow, inter, urbanist, lora, outfit]
+  .map((f) => f.variable)
+  .join(' ');
 
 type Props = {
   children: React.ReactNode;
@@ -67,7 +109,9 @@ export async function generateMetadata({
       title: meta.title,
       description: meta.description,
       locale: ogLocale[lang],
-      alternateLocale: locales.filter((l) => l !== lang).map((l) => ogLocale[l]),
+      alternateLocale: locales
+        .filter((l) => l !== lang)
+        .map((l) => ogLocale[l]),
     },
     twitter: {
       card: 'summary_large_image',
@@ -88,7 +132,7 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-  themeColor: '#e3e4df',
+  themeColor: '#ffcf33',
 };
 
 export default async function RootLayout({ children, params }: Props) {
@@ -102,7 +146,7 @@ export default async function RootLayout({ children, params }: Props) {
     <html
       lang={htmlLang[lang]}
       suppressHydrationWarning
-      className={`${newsreader.variable} ${hanken.variable}`}
+      className={fonts}
       data-type="service"
       data-radius="soft"
       data-buttons="block"

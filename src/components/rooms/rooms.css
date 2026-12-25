@@ -1,0 +1,345 @@
+/* The site's look on top of the kit: big type, one project a screen, pictures that open while they enter. */
+/* html:root, html .nav: they win whatever the order the stylesheets land in */
+html:root {
+  --t-h1: clamp(40px, 2.9vw + 28px, 72px);
+  --t-h2: clamp(36px, 3vw + 24px, 68px);
+  --t-h3: clamp(24px, 1vw + 20px, 34px);
+}
+html body :is(h1, h2) {
+  line-height: 0.98;
+}
+html body :is(h2, h3) {
+  hyphens: manual;
+  text-transform: var(--display-case, none);
+}
+html .nav {
+  border-bottom-color: transparent;
+}
+
+[data-room] h2,
+.work__words > h3 {
+  font-weight: var(--display-weight);
+}
+/* the smallest phones: the words leave the stone its room */
+@media (max-width: 359px) {
+  html:root {
+    --t-h1: 32px;
+    --t-h2: 30px;
+  }
+  #story .btn-row > .btn ~ a {
+    display: none;
+  }
+  #works .works-title {
+    font-size: 48px;
+  }
+}
+
+/* the title of the works: a room of type */
+main > #works.section {
+  overflow: clip; /* its last word comes in from the side */
+  --h: 0.8;
+}
+#works .works-title {
+  margin-block: auto 0;
+  font-size: clamp(60px, 13.4vw, 200px);
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+}
+#works .t-lead {
+  margin-top: var(--s-6);
+  max-width: 34ch;
+}
+
+[data-room='private-chef-catania'] {
+  --pos: 0% 50%; /* its own title stays whole */
+}
+
+/* one project a screen, in its own colours, type and corners */
+main > .section.work.work > .wrap {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  column-gap: var(--gutter);
+  row-gap: var(--s-6);
+}
+.work__words {
+  grid-column: 1 / span 5;
+  grid-row: 1;
+  display: grid;
+  gap: var(--s-5);
+  justify-items: start;
+}
+.work__words h3 {
+  font-size: clamp(40px, 4.6vw, 72px);
+  line-height: 0.98;
+}
+.work__meta {
+  color: var(--muted);
+}
+.work__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.work__stack > li {
+  padding: 6px 12px;
+  border-radius: min(var(--r-btn), 16px);
+  background: var(--surface);
+  font-size: var(--t-small);
+}
+.work__media {
+  grid-column: 6 / -1;
+  grid-row: 1;
+  overflow: clip;
+  aspect-ratio: 4 / 3;
+  max-height: 100%;
+  border-radius: var(--r-lg);
+}
+.work__media > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos, 50% 50%);
+  transition: transform 0.5s var(--ease);
+}
+.work--left .work__words {
+  grid-column: 8 / -1;
+}
+.work--left .work__media {
+  grid-column: 1 / span 7;
+}
+main > .section.work.work--wide > .wrap {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.work--wide .work__media {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  height: 100%;
+  min-height: 0;
+}
+.work--wide .work__words {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4) var(--gutter);
+  width: 100%;
+}
+.work--wide .work__words > h3 {
+  grid-row: 1 / span 4;
+  font-size: clamp(40px, 6.4vw, 100px);
+}
+.work--wide .work__words > :not(h3) {
+  grid-column: 2;
+}
+@media (hover: hover) and (pointer: fine) {
+  .work__media:hover > img {
+    transform: scale(1.03);
+  }
+}
+
+/* the form stays a white sheet on the blue */
+#contact-form .enquiry {
+  --bg: #fff;
+  --surface: #fff;
+  --ink: #17191b;
+  --muted: #4a4f52;
+  --action: #1f4cf0;
+  --action-ink: #fff;
+  --line: rgb(23 25 27 / 0.12);
+  --line-strong: rgb(23 25 27 / 0.3);
+  background: #fff;
+  color: var(--ink);
+}
+
+/* the close: the name across the page (it stands in for the footer's own mark) */
+.closing .close__word {
+  font-weight: 800;
+  overflow: visible; /* the kit's clip shaved the dots of the i */
+  font-size: 17.8cqi; /* the name fills the line at every width */
+  letter-spacing: -0.06em;
+}
+.closing__cta {
+  container-type: inline-size;
+}
+.closing .footer__mark {
+  display: none;
+}
+.closing__cta h2 {
+  max-width: none;
+  font-size: clamp(30px, 1.6vw + 24px, 48px);
+}
+
+#finance h2 {
+  font-size: clamp(34px, 1.6vw + 27px, 52px);
+}
+/* the project's name under its service: a long one no longer squeezes the words */
+#services .rows > li {
+  display: block;
+}
+#services .rows__value {
+  display: block;
+  margin-top: var(--s-2);
+  text-align: start;
+}
+#services .rows__value .link {
+  color: var(--action);
+}
+@media (max-width: 639px) {
+  #services .rows__value {
+    display: none;
+  }
+}
+#about h3 {
+  margin-bottom: var(--s-4);
+}
+/* the real marks keep their colours on the blue */
+#contact-form .direct .ic {
+  padding: 3px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+@media (max-width: 1023px) {
+  main > .section.work.work > .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+  }
+  .work .work__media {
+    flex: none;
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+  .work__words > .btn {
+    justify-self: stretch;
+  }
+  .work--wide .work__words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .work--wide .work__words > :is(h3, :not(h3)) {
+    grid-area: auto;
+  }
+}
+@media (max-width: 639px) {
+  main > #works.section {
+    --hm: 0.7;
+  }
+}
+/* a short laptop screen: the sections grow instead of cutting their last rows */
+@media (min-width: 1024px) and (max-height: 859px) {
+  main > .section:not(.g2),
+  .footer.closing {
+    height: auto;
+    min-height: calc(var(--h, 1) * 100svh);
+  }
+  main > .section:not(.g2) > .wrap,
+  .footer.closing > .wrap {
+    height: auto;
+    min-height: 0;
+    flex: 1 0 auto;
+  }
+  main > .section:not(.g2) > .wrap > .fill {
+    flex: 1 0 auto;
+  }
+  .footer.closing > .wrap {
+    grid-template-rows: auto auto;
+    row-gap: var(--s-7, 48px);
+  }
+  .work--wide .work__media {
+    height: 46svh;
+  }
+}
+
+/* While a room enters, its picture opens and its words come up. Words are never hidden. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes room-open {
+      from {
+        clip-path: inset(22% 14% 22% 14% round 48px);
+      }
+      to {
+        clip-path: inset(0 0 0 0 round var(--r-lg));
+      }
+    }
+    @keyframes room-near {
+      from {
+        scale: 1.35;
+      }
+    }
+    @keyframes room-up {
+      from {
+        translate: 0 90px;
+      }
+    }
+    @keyframes room-side {
+      from {
+        translate: 34% 0;
+      }
+    }
+    @keyframes room-draw {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+    .work,
+    #tiria .group,
+    #finance,
+    #works,
+    #services,
+    #about,
+    #tools,
+    #contact {
+      view-timeline: --room block;
+    }
+    .work__media,
+    .tiria-show,
+    .chat,
+    #services .frame,
+    .enquiry {
+      animation: room-open auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+    @media (max-width: 1023px) {
+      .work__media,
+      .tiria-show,
+      .chat,
+      #services .frame {
+        animation-range: entry 0% entry 90%;
+      }
+    }
+    .work__media > img {
+      animation: room-near auto linear backwards;
+      animation-timeline: --room;
+      animation-range: entry 0% entry 100%;
+    }
+    /* only beside a picture: with something right below, the words would cross it */
+    @media (min-width: 1024px) {
+      .work:not(.work--wide) .work__words,
+      .flagship__words {
+        animation: room-up auto linear backwards;
+        animation-timeline: --room;
+        animation-range: entry 20% entry 100%;
+      }
+    }
+    .works-title > span:last-child {
+      animation: room-side auto linear backwards;
+      animation-timeline: --room;
+      animation-range: entry 0% entry 100%;
+    }
+    /* the heat map is drawn from one goal to the other */
+    .pitch__heat {
+      animation: room-draw auto linear backwards;
+      animation-timeline: --room;
+      animation-range: entry 60% contain 40%;
+    }
+  }
+}
+.works-title > span {
+  display: block;
+}

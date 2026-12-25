@@ -4,6 +4,7 @@ import {
 } from '@contentful/rich-text-react-renderer';
 import { BLOCKS } from '@contentful/rich-text-types';
 import type { Job, Section } from '@/types/contentful';
+import { roomColor } from '@/content/rooms';
 import type { Dictionary } from '@/i18n/dictionaries';
 import { richTextFirstBlock } from '@/lib/rich-text';
 
@@ -20,7 +21,9 @@ const endYear = (period: string) => {
 };
 
 const formatPeriod = (period: string, ongoing: string) =>
-  period.replace(/\b(today|ongoing|present)\b/i, ongoing).replace(/\s*-\s*/, ' – ');
+  period
+    .replace(/\b(today|ongoing|present)\b/i, ongoing)
+    .replace(/\s*-\s*/, ' – ');
 
 type Props = {
   section: Section;
@@ -37,10 +40,16 @@ export default function About({ section, jobs, dict, linkedin }: Props) {
   );
 
   return (
-    <section className="section g2 g2m" id="about" aria-labelledby="about-h">
+    <section
+      className="section ground-base g2 g2m"
+      data-room="about"
+      data-color={roomColor('about')}
+      id="about"
+      aria-labelledby="about-h"
+    >
       <div className="wrap">
         <div className="group">
-          <div className="grid grid--top">
+          <div className="grid--top grid">
             <div className="span-5">
               <div className="section-head">
                 <h2 id="about-h">{section.fields.title}</h2>
@@ -61,7 +70,10 @@ export default function About({ section, jobs, dict, linkedin }: Props) {
                 {documentToReactComponents(section.fields.paragraph, options)}
               </div>
             </div>
-            <figure className="develop span-6 start-7" data-moment="picture-develops">
+            <figure
+              className="develop span-6 start-7"
+              data-moment="picture-develops"
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/img/photo-f163162470-960.jpg"
@@ -93,7 +105,12 @@ export default function About({ section, jobs, dict, linkedin }: Props) {
           </ol>
           {linkedin && (
             <p className="about__more">
-              <a className="link" href={linkedin} target="_blank" rel="noopener noreferrer">
+              <a
+                className="link"
+                href={linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {dict.fullPath}
               </a>
             </p>

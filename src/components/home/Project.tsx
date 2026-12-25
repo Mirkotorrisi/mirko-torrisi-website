@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Contact } from '@/types/contentful';
+import { roomColor } from '@/content/rooms';
 import type { Dictionary } from '@/i18n/dictionaries';
 import type { Locale } from '@/i18n/config';
 import { FORM_ENDPOINT } from '@/lib/site';
@@ -11,7 +12,10 @@ type Props = {
 };
 
 // The real marks of the two profiles (icons.mjs, public/assets/icons).
-const ICONS: Record<string, { id: string; w: number; h: number; cls?: string }> = {
+const ICONS: Record<
+  string,
+  { id: string; w: number; h: number; cls?: string }
+> = {
   linkedin: { id: 'linkedin', w: 40, h: 40 },
   github: { id: 'github', w: 40, h: 39, cls: 'ic-ink' },
 };
@@ -22,8 +26,14 @@ export default function Project({ lang, dict, contacts }: Props) {
   const f = dict.form;
 
   return (
-    <section className="section g2m" id="contact-form" aria-labelledby="contact-form-h">
-      <div className="wrap grid grid--top">
+    <section
+      className="section ground-base g2m"
+      data-room="contact"
+      data-color={roomColor('contact')}
+      id="contact-form"
+      aria-labelledby="contact-form-h"
+    >
+      <div className="wrap grid--top grid">
         <div className="span-5 stack-6">
           <div className="section-head">
             <h2 id="contact-form-h">{dict.heading}</h2>
@@ -73,7 +83,7 @@ export default function Project({ lang, dict, contacts }: Props) {
           )}
         </div>
 
-        <div className="span-6 start-7 enquiry">
+        <div className="span-6 enquiry start-7">
           <form
             className="form"
             action={FORM_ENDPOINT}
@@ -89,7 +99,13 @@ export default function Project({ lang, dict, contacts }: Props) {
             {/* Honeypot: off screen for people, often filled in by bots. */}
             <div className="hp" aria-hidden="true">
               <label htmlFor="f-website">{f.honeypot}</label>
-              <input id="f-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+              <input
+                id="f-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+              />
             </div>
             <div className="field">
               <label htmlFor="f-name">{f.name}</label>

@@ -6,6 +6,7 @@ import { documentToReactComponents } from '@contentful/rich-text-react-renderer'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import Header from '@/components/Header';
 import { getWorkBySlug, getWorks } from '@/lib/contentful';
+import { projectCss } from '@/content/rooms';
 import { articleOptions, hasContent, richTextToPlain } from '@/lib/rich-text';
 import { SITE } from '@/lib/site';
 import { assetUrl, workSlug } from '@/lib/work-slug';
@@ -134,6 +135,7 @@ export default async function WorkPage({ params }: Props) {
 
   return (
     <>
+      <style>{projectCss(slug)}</style>
       <Header
         lang={lang}
         dict={dict.nav}
@@ -144,7 +146,7 @@ export default async function WorkPage({ params }: Props) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <article className="mx-auto max-w-3xl px-6 py-16 md:py-24">
+        <article className="mx-auto max-w-5xl px-6 py-16 md:py-24">
           <Link
             href={`${localePath(lang)}#works`}
             className="inline-flex items-center gap-2 font-display font-medium text-basalt transition-colors hover:text-majolica"
@@ -160,7 +162,7 @@ export default async function WorkPage({ params }: Props) {
                 ))}
               </ul>
             )}
-            <h1 className="mt-4 font-display text-5xl leading-none font-bold tracking-[-0.035em] text-balance md:text-7xl">
+            <h1 className="mt-4 font-display text-6xl leading-[0.92] font-bold tracking-[-0.035em] text-balance md:text-8xl">
               {title}
             </h1>
             {tagline && (
@@ -172,7 +174,7 @@ export default async function WorkPage({ params }: Props) {
                 href={link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-sm bg-majolica px-6 py-3 font-display font-semibold text-white transition-colors hover:bg-lava"
+                className="inline-flex items-center gap-2 rounded-button bg-majolica px-6 py-3 font-display font-semibold text-on-majolica transition-colors hover:bg-lava hover:text-limestone"
               >
                 {dict.works.visit} <ArrowUpRight className="h-4 w-4" aria-hidden />
               </a>
@@ -181,7 +183,7 @@ export default async function WorkPage({ params }: Props) {
                   href={repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-sm border-2 border-lava px-6 py-3 font-display font-semibold transition-colors hover:bg-lava hover:text-limestone"
+                  className="inline-flex items-center gap-2 rounded-button border-2 border-lava px-6 py-3 font-display font-semibold transition-colors hover:bg-lava hover:text-limestone"
                 >
                   {dict.works.source}{' '}
                   <ArrowUpRight className="h-4 w-4" aria-hidden />
@@ -191,13 +193,13 @@ export default async function WorkPage({ params }: Props) {
           </header>
 
           {cover && (
-            <div className="relative mt-12 aspect-video w-full overflow-hidden rounded-sm bg-limestone-deep">
+            <div className="relative mt-12 aspect-video w-full overflow-hidden rounded-room bg-limestone-deep">
               <Image
                 src={cover}
                 alt={title}
                 fill
                 priority
-                sizes="(max-width: 768px) 100vw, 768px"
+                sizes="(max-width: 1024px) 100vw, 976px"
                 className="object-cover"
               />
             </div>
@@ -208,7 +210,7 @@ export default async function WorkPage({ params }: Props) {
               {stack.map((tech) => (
                 <li
                   key={tech}
-                  className="rounded-sm bg-limestone-deep px-3 py-1 text-base"
+                  className="rounded-button bg-limestone-deep px-3 py-1 text-base"
                 >
                   {tech}
                 </li>
@@ -216,14 +218,14 @@ export default async function WorkPage({ params }: Props) {
             </ul>
           )}
 
-          <div className="mt-12">
+          <div className="mt-12 max-w-3xl">
             {hasContent(caseStudy)
               ? documentToReactComponents(caseStudy!, articleOptions)
               : documentToReactComponents(description, articleOptions)}
           </div>
 
           {hasContent(hindsight) && (
-            <section className="mt-14 border-l-4 border-majolica bg-limestone-deep p-6 md:p-8">
+            <section className="mt-14 max-w-3xl border-l-4 border-majolica bg-limestone-deep p-6 md:p-8">
               <h2 className="mb-4 font-display text-2xl font-bold tracking-tight">
                 {dict.works.hindsight}
               </h2>
@@ -231,7 +233,7 @@ export default async function WorkPage({ params }: Props) {
             </section>
           )}
 
-          <section className="on-lava mt-16 rounded-sm bg-lava p-8 text-limestone md:p-10">
+          <section className="on-lava mt-16 rounded-room bg-lava p-8 text-limestone md:p-10">
             <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
               {dict.works.ctaHeading}
             </h2>
@@ -240,7 +242,7 @@ export default async function WorkPage({ params }: Props) {
             </p>
             <Link
               href={`${localePath(lang)}#contact`}
-              className="mt-6 inline-block rounded-sm bg-majolica px-8 py-3.5 font-display font-semibold text-white transition-colors hover:bg-limestone hover:text-lava"
+              className="mt-6 inline-block rounded-button bg-majolica px-8 py-3.5 font-display font-semibold text-on-majolica transition-colors hover:bg-limestone hover:text-lava"
             >
               {dict.works.ctaButton}
             </Link>

@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { roomColor } from '@/content/rooms';
 import type { Dictionary } from '@/i18n/dictionaries';
 import { Locale, localePath } from '@/i18n/config';
 import './flagships.css';
@@ -11,7 +12,13 @@ export default function Flagships({ lang, dict }: Props) {
   const { tiria, finance } = dict;
   return (
     <>
-      <section className="section g2" id="tiria" aria-labelledby="tiria-h">
+      <section
+        className="section ground-base g2"
+        data-room="tiria"
+        data-color={roomColor('tiria')}
+        id="tiria"
+        aria-labelledby="tiria-h"
+      >
         <div className="wrap">
           <div className="group">
             <div className="flagship grid">
@@ -84,7 +91,13 @@ export default function Flagships({ lang, dict }: Props) {
         </div>
       </section>
 
-      <section className="section" id="finance" aria-labelledby="finance-h">
+      <section
+        className="section ground-base"
+        data-room="finance-assistant"
+        data-color={roomColor('finance-assistant')}
+        id="finance"
+        aria-labelledby="finance-h"
+      >
         <div className="wrap">
           <div className="flagship grid">
             <div

@@ -22,7 +22,7 @@ export default function Header({ lang, dict, alternateHref }: Props) {
   ];
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-lava/15 bg-limestone/90 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 bg-limestone/90 backdrop-blur-md">
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
         <Link
           href={home}
@@ -52,7 +52,7 @@ export default function Header({ lang, dict, alternateHref }: Props) {
           </Link>
           <a
             href={`${home}#contact`}
-            className="rounded-sm bg-lava px-4 py-2 font-display text-sm font-semibold text-limestone transition-colors hover:bg-majolica"
+            className="rounded-button bg-lava px-4 py-2 font-display text-sm font-semibold text-limestone transition-colors hover:bg-majolica hover:text-on-majolica"
           >
             {dict.cta}
           </a>

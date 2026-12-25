@@ -1,8 +1,15 @@
+import { roomColor } from '@/content/rooms';
 import type { Dictionary } from '@/i18n/dictionaries';
 
 // The real icons of the tools in use, fetched by icons.mjs into public/assets/icons (their own
 // colours; width and height as it printed them).
-const TOOLS: { id: string; name: string; w: number; h: number; cls?: string }[] = [
+const TOOLS: {
+  id: string;
+  name: string;
+  w: number;
+  h: number;
+  cls?: string;
+}[] = [
   { id: 'react', name: 'React', w: 40, h: 36 },
   { id: 'nextjs', name: 'Next.js', w: 40, h: 40 },
   { id: 'typescript', name: 'TypeScript', w: 40, h: 40 },
@@ -27,7 +34,13 @@ const TOOLS: { id: string; name: string; w: number; h: number; cls?: string }[] 
 
 export default function Tools({ dict }: { dict: Dictionary['tools'] }) {
   return (
-    <section className="section" id="tools" aria-labelledby="tools-h">
+    <section
+      className="section ground-base"
+      data-room="tools"
+      data-color={roomColor('tools')}
+      id="tools"
+      aria-labelledby="tools-h"
+    >
       <div className="wrap">
         <div className="section-head">
           <h2 id="tools-h">{dict.heading}</h2>

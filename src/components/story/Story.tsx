@@ -21,7 +21,9 @@ export default function Story({ lang, hero, story }: Props) {
         <StoryStage lang={lang} />
         <div className="wrap story__words">
           <section
-            className="story__text"
+            className="story__text ground-base"
+            data-room="venus"
+            data-color="#ffcf33"
             data-in="0"
             data-out={T.hero[1]}
             aria-labelledby="hero-h"
@@ -39,7 +41,8 @@ export default function Story({ lang, hero, story }: Props) {
             </div>
           </section>
           <section
-            className="story__text"
+            className="story__text ground-base"
+            data-room="venus"
             data-in={T.hero[1]}
             data-out={T.lift[1]}
           >
@@ -47,7 +50,9 @@ export default function Story({ lang, hero, story }: Props) {
             <div className="story__still story__still--venus" />
           </section>
           <section
-            className="story__text"
+            className="story__text ground-base"
+            data-room="castle"
+            data-color="#8fd0ff"
             data-in={T.lift[1]}
             data-out={T.dissolve[1]}
           >
@@ -55,7 +60,9 @@ export default function Story({ lang, hero, story }: Props) {
             <div className="story__still story__still--castle" />
           </section>
           <section
-            className="story__text"
+            className="story__text ground-base"
+            data-room="brain"
+            data-color="#ff9fc0"
             data-in={T.dissolve[1]}
             data-out={T.end}
           >
