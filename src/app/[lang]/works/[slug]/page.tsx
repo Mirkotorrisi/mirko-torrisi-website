@@ -103,7 +103,7 @@ export default async function WorkPage({ params }: Props) {
         url: `${SITE.url}${localePath(lang, path)}`,
         inLanguage: htmlLang[lang],
         author: { '@id': `${SITE.url}/#person` },
-        ...(cover ? { image: cover } : {}),
+        ...(cover ? { image: new URL(cover, SITE.url).href } : {}),
         ...(stack?.length ? { keywords: stack.join(', ') } : {}),
       },
       {

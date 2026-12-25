@@ -17,6 +17,7 @@ import { hasContent } from '@/lib/rich-text';
 import { Document, BLOCKS } from '@contentful/rich-text-types';
 import { SITE } from '@/lib/site';
 import { workSlug } from '@/lib/work-slug';
+import { tiria } from '@/content/tiria';
 
 const SPACE_ID = process.env.CONTENTFUL_SPACE_ID;
 const ACCESS_TOKEN = process.env.CONTENTFUL_ACCESS_TOKEN;
@@ -387,10 +388,20 @@ const localizeTestimonial = (t: Testimonial, locale: Locale): Testimonial =>
       }
     : t;
 
-// Client work first, then agentic, then personal; featured ones lead each group.
+// The two projects that lead the site, then the featured ones; client work first, then agentic, then personal.
+const LEAD = ['tiria', 'finance-assistant'];
+const rank = (w: Work) => {
+  const i = LEAD.indexOf(workSlug(w));
+  return i < 0 ? LEAD.length : i;
+};
+// Works written in the repository, unless the CMS has its own entry for them.
+const withLocal = (works: Work[]) =>
+  works.some((w) => workSlug(w) === workSlug(tiria)) ? works : [tiria, ...works];
 const CATEGORY_ORDER = { client: 0, agentic: 1, personal: 2 } as const;
 const sortWorks = (works: Work[]) =>
-  [...works].sort((a, b) => {
+  withLocal(works).toSorted((a, b) => {
+    const lead = rank(a) - rank(b);
+    if (lead) return lead;
     const featured = Number(!!b.fields.featured) - Number(!!a.fields.featured);
     if (featured) return featured;
     const ca = CATEGORY_ORDER[a.fields.category ?? 'personal'] ?? 3;

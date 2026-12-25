@@ -5,6 +5,7 @@ import KitRuntime from '@/components/home/KitRuntime';
 import SiteNav from '@/components/home/SiteNav';
 import Services from '@/components/home/Services';
 import Works from '@/components/home/Works';
+import Flagships from '@/components/home/Flagships';
 import AgentSlot from '@/components/story/AgentSlot';
 import Story from '@/components/story/Story';
 import About from '@/components/home/About';
@@ -41,12 +42,16 @@ export default async function Home({ params }: Props) {
   const data = await getPageData(lang);
   const aboutSection = data.sections.find((s) => s.fields.sectionId === 'about');
 
-  // Each photograph once: the works shown beside the services stay out of the grid.
+  // Each work once: the two that have their own sections and those beside the services stay out of the grid.
+  const flagships = data.works.filter((w) => ['tiria', 'finance-assistant'].includes(workSlug(w)));
   const shownInServices = new Set(dict.services.items.map((s) => s.example));
   const gridWorks = data.works
-    .filter((w) => !shownInServices.has(workSlug(w)))
+    .filter((w) => !shownInServices.has(workSlug(w)) && !flagships.includes(w))
     .slice(0, 6);
-  const footerWorks = [...data.works.filter((w) => shownInServices.has(workSlug(w))), ...gridWorks.slice(0, 1)];
+  const footerWorks = [
+    ...flagships,
+    ...data.works.filter((w) => shownInServices.has(workSlug(w))),
+  ].slice(0, 4);
 
   return (
     <>
@@ -57,6 +62,7 @@ export default async function Home({ params }: Props) {
       <main id="top">
         <Story lang={lang} hero={dict.hero} story={dict.story} />
         <AgentSlot />
+        <Flagships lang={lang} dict={dict.flagships} />
         <Services lang={lang} dict={dict.services} works={data.works} />
         <Works lang={lang} dict={dict.works} works={gridWorks} />
         {aboutSection && (

@@ -18,8 +18,9 @@ export const assetUrl = (url?: string) =>
   url ? (url.startsWith('//') ? `https:${url}` : url) : undefined;
 
 // Contentful's image API: a resized WebP for each width, as a srcset.
+// Files of this site ("/projects/...") are served as they are.
 const ctfQuery = (url: string, w: number) =>
-  `${url}${url.includes('?') ? '&' : '?'}w=${w}&fm=webp&q=80`;
+  url.startsWith('/') ? url : `${url}${url.includes('?') ? '&' : '?'}w=${w}&fm=webp&q=80`;
 export const ctfSrc = (url: string, w = 1080) => ctfQuery(url, w);
 export const ctfSrcSet = (url: string, widths = [480, 768, 1080, 1440]) =>
   widths.map((w) => `${ctfQuery(url, w)} ${w}w`).join(', ');

@@ -10,7 +10,7 @@ type Props = {
   works: Work[];
 };
 
-// Six project covers as linked 16:9 tiles (each photograph once on the page: the works shown
+// The other project covers as linked 16:9 tiles (each photograph once on the page: the works shown
 // beside the services are left out here). A tile lifts and its picture zooms on hover.
 export default function Works({ lang, dict, works }: Props) {
   return (
@@ -20,7 +20,7 @@ export default function Works({ lang, dict, works }: Props) {
           <h2 id="works-h">{dict.heading}</h2>
           <p>{dict.intro}</p>
         </div>
-        <div className="grid">
+        <div className={works.length === 5 ? 'grid grid--five' : 'grid'}>
           {works.map((work) => {
             const src = assetUrl(work.fields.image?.fields?.file?.url);
             const size = assetSize(work);

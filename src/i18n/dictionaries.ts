@@ -37,6 +37,40 @@ export type Dictionary = {
     claims: [string, string, string];
     skip: string;
   };
+  flagships: {
+    read: string;
+    tiria: {
+      heading: string;
+      lead: string;
+      status: string;
+      open: string;
+      heatAlt: string;
+      phoneAlt: string;
+      stepsHeading: string;
+      steps: Step[];
+      facts: { value: string; label: string }[];
+    };
+    finance: {
+      heading: string;
+      lead: string;
+      points: Step[];
+      // The agent's chat, redrawn with invented figures.
+      chat: Record<
+        | 'alt'
+        | 'ask'
+        | 'answer'
+        | 'total'
+        | 'note'
+        | 'order'
+        | 'cardTitle'
+        | 'cardBody'
+        | 'change'
+        | 'cancel'
+        | 'confirm',
+        string
+      >;
+    };
+  };
   services: {
     heading: string;
     intro: string;
@@ -134,6 +168,52 @@ const en: Dictionary = {
     ],
     skip: 'Skip the story',
   },
+  flagships: {
+    read: 'Read the case study',
+    tiria: {
+      heading: 'Tiria, amateur football analysed by AI',
+      lead: 'It started with my Monday match: two cameras beside the pitch, and AI that turns the video into an edited match, highlights and statistics. Around it, a platform for groups and tournaments with an assistant you can dictate the result to.',
+      status: 'The site is live on tiria.live. The Android app is coming soon to Google Play.',
+      open: 'Open tiria.live',
+      heatAlt: 'Heat map of one team on the pitch, worked out from the video of the match of 21 December 2026',
+      phoneAlt: 'Tiria on a phone: the home page of a demo tournament',
+      stepsHeading: 'From the video to the statistics',
+      steps: [
+        { title: 'Aligns the cameras', body: 'It compares the two audio tracks, because the cameras’ clocks can be more than a minute apart.' },
+        { title: 'Finds ball and players', body: 'A detector trained on my matches looks for the ball. A DINOv2 model tells players apart by appearance.' },
+        { title: 'Picks the shot', body: 'The edit follows the ball. Where it is out of sight, a multimodal model says which half the play is in.' },
+        { title: 'Proposes the events', body: 'Goals, shots and possession come from closed questions on short clips, each answer with its probability.' },
+        { title: 'Waits for my review', body: 'I correct cuts and events in an editor. Highlights, heat maps and distance covered follow.' },
+      ],
+      facts: [
+        { value: '$1.20', label: 'About what the decision model cost for a 65-minute match' },
+        { value: '34', label: 'MCP tools for the Claude assistant, on the site and on Telegram' },
+        { value: '1 tap', label: 'What every change by the assistant waits for before it is saved' },
+      ],
+    },
+    finance: {
+      heading: 'Finance Assistant, an AI agent for household accounts',
+      lead: 'You upload statements from several banks and a Claude agent sorts them into your categories. Ask what you spent and the total comes from the database, not from the model.',
+      points: [
+        { title: '85 tools and nothing else', body: 'The agent works only with the finance tools: it has no shell and no access to files.' },
+        { title: 'It proposes, you confirm', body: 'Bulk changes, undone imports and deleted accounts become a card. They start only from your click.' },
+        { title: 'Web research in quarantine', body: 'A separate model searches the web without seeing your data.' },
+      ],
+      chat: {
+        alt: 'Example chat: the agent answers with an exact total, then asks for confirmation before changing eleven transactions',
+        ask: 'How much did we spend on utilities in November?',
+        answer: 'Utilities, November 2026',
+        total: '€214.60',
+        note: '92% on categories you confirmed',
+        order: 'Move the gym payments to Health',
+        cardTitle: 'Confirmation needed',
+        cardBody: 'The assistant proposes this action but cannot run it by itself.',
+        change: '11 transactions → Health',
+        cancel: 'Cancel',
+        confirm: 'Confirm',
+      },
+    },
+  },
   services: {
     heading: 'Services',
     intro: 'One developer from the first call to going live.',
@@ -154,7 +234,7 @@ const en: Dictionary = {
         id: 'ai',
         title: 'AI agents and automation',
         body: 'Assistants connected to your data and your tools through MCP, taking repetitive work off your team.',
-        example: 'finance-assistant',
+        example: 'fantasy-football-ai-auction',
       },
     ],
   },
@@ -292,6 +372,52 @@ const it: Dictionary = {
     ],
     skip: 'Salta la storia',
   },
+  flagships: {
+    read: 'Leggi il caso studio',
+    tiria: {
+      heading: 'Tiria, il calcetto analizzato dall’AI',
+      lead: 'È nata dalla mia partita del lunedì: due camere a bordo campo e un’AI che trasforma il video in partita montata, highlights e statistiche. Intorno c’è una piattaforma per gruppi e tornei, con un assistente a cui puoi dettare il risultato.',
+      status: 'Il sito è online su tiria.live. L’app per Android arriva presto su Google Play.',
+      open: 'Apri tiria.live',
+      heatAlt: 'Mappa di calore di una squadra sul campo, ricavata dal video della partita del 21 dicembre 2026',
+      phoneAlt: 'Tiria su un telefono: la home di un torneo dimostrativo',
+      stepsHeading: 'Dal video alle statistiche',
+      steps: [
+        { title: 'Allinea le camere', body: 'Confronta le due tracce audio, perché gli orologi delle camere possono essere sfasati di oltre un minuto.' },
+        { title: 'Trova palla e giocatori', body: 'Un rilevatore addestrato sulle mie partite cerca la palla. Un modello DINOv2 distingue i giocatori dall’aspetto.' },
+        { title: 'Sceglie l’inquadratura', body: 'Il montaggio segue la palla. Dove non si vede, un modello multimodale dice in quale metà campo è il gioco.' },
+        { title: 'Propone gli eventi', body: 'Gol, tiri e possesso nascono da domande chiuse su clip brevi, ogni risposta con la sua probabilità.' },
+        { title: 'Aspetta la mia revisione', body: 'Correggo tagli ed eventi in un editor. Poi arrivano highlights, mappe di calore e chilometri percorsi.' },
+      ],
+      facts: [
+        { value: '1,20 $', label: 'Il costo indicativo del decision model per una partita di 65 minuti' },
+        { value: '34', label: 'Gli strumenti MCP dell’assistente Claude, nel sito e su Telegram' },
+        { value: '1 tocco', label: 'Quello che ogni modifica dell’assistente aspetta prima di essere salvata' },
+      ],
+    },
+    finance: {
+      heading: 'Finance Assistant, un agente AI per i conti di casa',
+      lead: 'Carichi gli estratti conto di più banche e un agente Claude li ordina nelle tue categorie. Gli chiedi quanto hai speso e il totale arriva dal database, non dal modello.',
+      points: [
+        { title: '85 strumenti e nient’altro', body: 'L’agente lavora solo con gli strumenti di finanza: non ha una shell e non accede ai file.' },
+        { title: 'Lui propone, tu confermi', body: 'Modifiche in blocco, import annullati e conti eliminati diventano una scheda. Partono solo dal tuo clic.' },
+        { title: 'Ricerca web in quarantena', body: 'Un modello separato cerca sul web senza vedere i tuoi dati.' },
+      ],
+      chat: {
+        alt: 'Chat di esempio: l’agente risponde con un totale esatto, poi chiede conferma prima di modificare undici movimenti',
+        ask: 'Quanto abbiamo speso in utenze a novembre?',
+        answer: 'Utenze, novembre 2026',
+        total: '214,60 €',
+        note: '92% su categorie confermate da te',
+        order: 'Sposta i pagamenti della palestra in Salute',
+        cardTitle: 'Conferma richiesta',
+        cardBody: 'L’assistente propone questa azione ma non può eseguirla da solo.',
+        change: '11 movimenti → Salute',
+        cancel: 'Annulla',
+        confirm: 'Conferma',
+      },
+    },
+  },
   services: {
     heading: 'Servizi',
     intro: 'Un unico sviluppatore dalla prima call alla messa online.',
@@ -312,7 +438,7 @@ const it: Dictionary = {
         id: 'ai',
         title: 'Agenti AI e automazione',
         body: 'Assistenti collegati ai tuoi dati e ai tuoi strumenti via MCP, che tolgono il lavoro ripetitivo al team.',
-        example: 'finance-assistant',
+        example: 'fantasy-football-ai-auction',
       },
     ],
   },

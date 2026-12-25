@@ -1,0 +1,229 @@
+/* The two projects that lead the works. Tokens and grid come from the kit (public/assets/system.css). */
+.flagship {
+  margin-block: auto;
+  align-items: center;
+  row-gap: var(--s-6);
+}
+.flagship__words {
+  display: grid;
+  gap: var(--s-5);
+}
+
+/* Tiria: a real heat map from the match of 21 December 2026 on a drawn pitch, and the site on a phone */
+.tiria-show {
+  position: relative;
+  /* the pitch decides the height: narrow enough for the panel to hold in a short laptop screen */
+  justify-self: end;
+  width: min(100%, (100svh - 192px) * 0.82);
+  padding: 40px 34% 40px 32px;
+  border-radius: var(--r-lg);
+  background: #0b0f14;
+}
+.pitch {
+  position: relative;
+  aspect-ratio: 298 / 514;
+}
+.pitch__heat,
+.pitch > svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 514 / 298);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 514 / 298;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+.pitch > svg {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.75);
+  stroke-width: 2;
+}
+.tiria-show__phone {
+  position: absolute;
+  right: 32px;
+  bottom: 40px;
+  width: 38%;
+  height: auto;
+  border: 5px solid #1d2530;
+  border-radius: 24px;
+}
+
+.ai-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--gutter);
+  margin-top: var(--s-6);
+  counter-reset: step;
+}
+.ai-steps > li {
+  counter-increment: step;
+  padding-top: var(--s-4);
+  border-top: 2px solid var(--action);
+}
+.ai-steps > li::before {
+  content: counter(step);
+  font-family: var(--font-display);
+  font-size: var(--t-h3);
+  color: var(--action);
+}
+.ai-steps h4 {
+  margin-block: var(--s-3) var(--s-2);
+}
+.ai-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: center;
+  gap: var(--gutter);
+  flex: 1 1 auto;
+  margin: var(--s-7) 0 0;
+  padding: var(--s-6);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.ai-facts > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--s-3);
+}
+.ai-facts dd {
+  margin: 0;
+  font-size: clamp(40px, 6vw, 88px);
+  line-height: 1;
+}
+.ai-facts dt {
+  max-width: 34ch;
+}
+
+/* Finance Assistant: its chat redrawn with invented figures */
+.chat {
+  display: grid;
+  gap: var(--s-4);
+  padding: clamp(20px, 3vw, 40px);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.chat p {
+  margin: 0;
+}
+.chat__me {
+  justify-self: end;
+  max-width: 82%;
+  padding: 12px 16px;
+  border-radius: 16px 16px 4px;
+  background: var(--ink);
+  color: var(--bg);
+}
+.chat__ai {
+  display: grid;
+  gap: 8px;
+  justify-self: start;
+  max-width: 88%;
+  padding: 16px 20px;
+  border-radius: 16px 16px 16px 4px;
+  background: #fff;
+}
+.chat .chat__total {
+  font: 400 var(--t-h2) / 1.1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.chat__note {
+  color: var(--muted);
+}
+.chat__card {
+  border: 2px solid var(--action);
+}
+.chat__title {
+  font-weight: 600;
+}
+.chat__change {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+.chat__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.chat__buttons > span {
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+.chat__buttons > span:last-child {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-ink);
+}
+
+/* below 1280 the sections grow with what they hold: the two groups must not shrink under it */
+@media (max-width: 1279px) {
+  #tiria .group {
+    flex-shrink: 0;
+    min-height: auto;
+  }
+}
+@media (min-width: 640px) and (max-width: 1279px) {
+  main > #tiria.section.g2 > .wrap {
+    grid-template-rows: repeat(2, minmax(min-content, 1fr));
+  }
+}
+@media (max-width: 1023px) {
+  .tiria-show {
+    justify-self: center;
+    width: min(100%, 560px);
+  }
+  .ai-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .tiria-show {
+    padding: 24px 34% 24px 20px;
+  }
+  .tiria-show__phone {
+    right: 16px;
+    bottom: 24px;
+    border-width: 3px;
+    border-radius: 16px;
+  }
+  .ai-steps,
+  .ai-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chat__ai,
+  .chat__me {
+    max-width: 94%;
+  }
+}
+
+/* five covers left in the grid of works: two wide, then three */
+@media (min-width: 1024px) {
+  #works .grid--five > .tile:nth-child(-n + 2) {
+    grid-column: auto / span 6;
+  }
+  #works .grid--five > .tile:nth-child(-n + 2) .tile__media {
+    aspect-ratio: 2.2;
+  }
+}
+
+/* a short laptop screen: these sections grow instead of cutting their last rows */
+@media (min-width: 1280px) and (max-height: 859px) {
+  main > :is(#tiria, #finance, #works).section {
+    height: auto;
+    min-height: calc(var(--h, 1) * 100svh);
+  }
+  main > #tiria.section.g2 > .wrap {
+    grid-template-rows: repeat(2, minmax(min-content, 1fr));
+  }
+  #tiria .group {
+    min-height: auto;
+  }
+}
+@media (max-width: 639px) {
+  .ai-facts {
+    row-gap: var(--s-6);
+  }
+}

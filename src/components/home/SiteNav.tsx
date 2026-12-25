@@ -9,8 +9,8 @@ export default function SiteNav({ lang, dict }: Props) {
   const other = locales.find((l) => l !== lang)!;
 
   const links = [
+    { href: '#tiria', label: dict.works },
     { href: '#services', label: dict.services },
-    { href: '#works', label: dict.works },
     { href: '#about', label: dict.about },
     { href: '#contact-form', label: dict.contact },
   ];

@@ -33,7 +33,7 @@ export default function Story({ lang, hero, story }: Props) {
               <a className="btn btn--primary" href="#contact-form">
                 {hero.ctaPrimary}
               </a>
-              <a className="btn btn--secondary" href="#works">
+              <a className="btn btn--secondary" href="#tiria">
                 {hero.ctaSecondary}
               </a>
             </div>
@@ -64,7 +64,7 @@ export default function Story({ lang, hero, story }: Props) {
           </section>
         </div>
         <div className="wrap story__skip">
-          <a className="link" href="#services">
+          <a className="link" href="#tiria">
             {story.skip}
           </a>
         </div>
