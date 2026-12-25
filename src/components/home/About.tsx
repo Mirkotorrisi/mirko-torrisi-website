@@ -44,6 +44,18 @@ export default function About({ section, jobs, dict, linkedin }: Props) {
             <div className="span-5">
               <div className="section-head">
                 <h2 id="about-h">{section.fields.title}</h2>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  className="about__portrait"
+                  src="/foto-cv-560.webp"
+                  alt={dict.portraitAlt}
+                  width="560"
+                  height="747"
+                  loading="lazy"
+                  decoding="async"
+                  data-source="client"
+                  data-subject="Mirko Torrisi"
+                />
               </div>
               <div className="about__text">
                 {documentToReactComponents(section.fields.paragraph, options)}

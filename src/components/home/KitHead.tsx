@@ -22,7 +22,6 @@ const PRELOAD = [
   '/assets/moments/moments.js',
   '/assets/moments/lib.js',
   '/assets/moments/picture-develops/moment.js',
-  '/assets/moments/word-highlight/moment.js',
 ];
 
 // The palette is the site's own (Catania's limestone, lava stone and majolica blue), printed by
@@ -62,6 +61,8 @@ const PAGE = `
 @media (max-width: 1279px) { .develop { height: auto; aspect-ratio: 4 / 3; } }
 @media (max-width: 1023px) { .develop { aspect-ratio: 2 / 1; margin-top: var(--s-6); } }
 @media (max-width: 639px) { .develop { aspect-ratio: 1 / 1; } #about .rows > li:nth-child(n+2) > p, #about .about__text > p + p { display: none; } #about .rows > li { grid-template-columns: minmax(0, 1fr); } #about .rows__value { grid-column: 1; grid-row: auto; text-align: left; } .about__more .link { display: flex; justify-content: space-between; } }
+#about .section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); }
+.about__portrait { flex: none; width: 88px; height: 88px; border-radius: var(--r-md); object-fit: cover; object-position: 50% 18%; }
 .about__text { max-width: 60ch; }
 /* a short laptop screen (1024x768): two paragraphs and the rows without their lines, so the two screens hold */
 @media (min-width: 1024px) and (max-width: 1279px) and (max-height: 900px) { #about .about__text > p:nth-child(n+3), #about .rows > li:nth-child(n+5) > p, #about .about__more { display: none; } }

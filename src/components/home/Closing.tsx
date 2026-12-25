@@ -48,9 +48,6 @@ export default function Closing({ lang, dict, works, contacts }: Props) {
               <h3>{nav.services}</h3>
               <ul>
                 <li>
-                  <a href="#approach">{dict.approach.label}</a>
-                </li>
-                <li>
                   <a href="#tools">{dict.tools.heading}</a>
                 </li>
               </ul>

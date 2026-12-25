@@ -1,0 +1,96 @@
+/* The story. Without .story-live (no script, no WebGL, reduced motion) it is plain text in the page. */
+.story {
+  position: relative;
+}
+.story__scene,
+.story__skip {
+  display: none;
+}
+.story__words {
+  padding-block: calc(var(--nav) + 48px) 48px;
+}
+.story__text {
+  max-width: 34rem;
+}
+.story__text + .story__text {
+  margin-top: 64px;
+}
+.story__text > * + * {
+  margin-top: 20px;
+}
+.story__text > .btn-row {
+  margin-top: 32px;
+}
+.story__kicker {
+  font-weight: 500;
+}
+
+.story-live .story {
+  --story-screens: 13.4; /* the scroll's length: change this to slow the story down or speed it up */
+  height: calc((var(--story-screens) + 1) * 100svh);
+}
+.story-live .story__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+.story-live .story__scene {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.story-live .story__scene > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.story-live .story__words {
+  position: relative;
+  height: 100%;
+  padding-block: 0;
+  pointer-events: none;
+}
+.story-live .story__text {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 38%;
+  margin: 0;
+  translate: 0 -50%;
+  pointer-events: auto;
+}
+.story-live .story__text:not(:first-child) {
+  opacity: 0;
+}
+.story-live .story__skip {
+  display: block;
+  position: absolute;
+  inset: auto 0 28px;
+  pointer-events: none;
+}
+.story-live .story__skip > a {
+  pointer-events: auto;
+}
+
+@media (max-width: 899px) {
+  .story-live .story {
+    --story-screens: 9;
+  }
+  .story-live .story__text {
+    top: calc(var(--nav) + 28px);
+    width: 100%;
+    max-width: none;
+    translate: none;
+  }
+  .story__text > * + * {
+    margin-top: 12px;
+  }
+  .story__text > .btn-row {
+    margin-top: 20px;
+  }
+  .story-live .story__skip {
+    bottom: 8px;
+  }
+}
