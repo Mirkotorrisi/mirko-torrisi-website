@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next';
+import { wgslTurbopackRule } from '@vgpu/wgsl/next';
 
 const nextConfig: NextConfig = {
+  // The story's shaders (src/components/story/webgpu), prepared at build time.
+  turbopack: { rules: { '*.wgsl': wgslTurbopackRule({ minify: true }) } },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'images.ctfassets.net' },

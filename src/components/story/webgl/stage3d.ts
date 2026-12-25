@@ -1,6 +1,8 @@
 import {
   FrontSide,
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   Color,
   DoubleSide,
   DirectionalLight,
@@ -20,22 +22,28 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { T, clamp, ease, lerp, rand, region, seg, smooth } from '../timeline';
-import { buildCastle, frontBricks } from './castle';
-import { HEIGHT, buildStone, loadVenus, voxels } from './sculpture';
+import { T, clamp, ease, lerp, rand, seg, smooth } from '../timeline';
+import { WINDOW, buildCastle, frontBricks, frontQuads } from '../castle';
+import { buildStone, loadVenus, voxels } from '../mesh';
+import type { Stage } from '../stage';
+import { turn, viewAt } from '../view';
 
-export type Quad = number[]; // x1 y1 x2 y2 x3 y3 x4 y4 in CSS pixels
-
-const STONE = new Color('#6d7275');
-const STATUE = new Color('#abaeab');
-const PARTS = ['#4a4f52', '#cfd0c8', '#b3b6b0', '#1f4fd8'].map(
+const STONE = new Color('#d8d0c2');
+const STATUE = new Color('#dcd3c4');
+const PARTS = ['#5a5f63', '#dcd2bd', '#cdbfa5', '#1f4fd8'].map(
   (c) => new Color(c)
 );
-const WINDOW = 0.13; // the share of the building time one brick is on the move
 
-// The one WebGL canvas: sculpture and castle.
-export async function createStage3D(canvas: HTMLCanvasElement, light: boolean) {
-  const venus = await loadVenus(light);
+// The WebGL engine: sculpture and castle where the browser has no WebGPU (see ../webgpu/stage.ts).
+export async function createStage3D(
+  canvas: HTMLCanvasElement,
+  light: boolean
+): Promise<Stage> {
+  const mesh = await loadVenus(light);
+  const venus = new BufferGeometry();
+  venus.setAttribute('position', new BufferAttribute(mesh.pos, 3));
+  venus.setAttribute('normal', new BufferAttribute(mesh.normal, 3));
+  venus.setIndex(new BufferAttribute(mesh.index, 1));
   const renderer = new WebGLRenderer({
     canvas,
     alpha: true,
@@ -71,7 +79,10 @@ export async function createStage3D(canvas: HTMLCanvasElement, light: boolean) {
   floor.receiveShadow = true;
   scene.add(floor);
 
-  const stone = buildStone(venus, light);
+  const stone = buildStone(mesh.pos, light);
+  const shell = new BufferGeometry();
+  shell.setAttribute('position', new BufferAttribute(stone.out, 3));
+  shell.setIndex(stone.index);
   const marble = new MeshStandardMaterial({ color: STATUE, roughness: 0.8 });
   const rock = new MeshStandardMaterial({
     color: STATUE,
@@ -81,7 +92,7 @@ export async function createStage3D(canvas: HTMLCanvasElement, light: boolean) {
   });
   marble.shadowSide = rock.shadowSide = FrontSide;
   const statue = new Mesh(venus, marble);
-  const block = new Mesh(stone.geometry, rock);
+  const block = new Mesh(shell, rock);
   for (const m of [statue, block]) {
     m.castShadow = m.receiveShadow = true;
     m.frustumCulled = false;
@@ -90,7 +101,7 @@ export async function createStage3D(canvas: HTMLCanvasElement, light: boolean) {
 
   const castle = buildCastle(light);
   const N = castle.length;
-  const lump = voxels(venus, N);
+  const lump = voxels(mesh.pos, N);
   const bricks = new InstancedMesh(
     new BoxGeometry(2, 1, 1),
     new MeshStandardMaterial({ roughness: 0.7 }),
@@ -111,7 +122,6 @@ export async function createStage3D(canvas: HTMLCanvasElement, light: boolean) {
     p = new Vector3(),
     s = new Vector3(),
     c = new Color();
-  const turn = (t: number) => -0.5 + 2.6 * ease(t, [0, 3.3]);
 
   function placeBricks(t: number) {
     const grow = ease(t, T.brickify);
@@ -167,53 +177,21 @@ export async function createStage3D(canvas: HTMLCanvasElement, light: boolean) {
     bricks.instanceColor!.needsUpdate = true;
   }
 
-  // The camera: fits a box of the world (viewW x viewH around y) in the stage's region.
   function aim(t: number, W: number, H: number) {
-    const r = region(W, H, t);
-    const open = ease(t, [2.5, 3.3]);
-    const climb = seg(t, T.build);
-    const flat = ease(t, T.frontal);
-    const mix = (a: number, b: number, c2: number, d: number) =>
-      lerp(lerp(lerp(a, b, open), c2, climb), d, flat);
-    const small = light ? 0.8 : 1;
-    const y = mix(HEIGHT / 2, 7.5 * small, 8.2 * small, 6 * small);
-    const viewH = mix(
-      lerp(12.9, 11.7, ease(t, [0.8, 2.3])),
-      21,
-      21,
-      15 * small
-    );
-    const viewW = mix(9, 24 * small, 27 * small, 23 * small);
-    const az = mix(0.15, 0.62, 0.38, 0);
-    const el = mix(0.1, 0.36, 0.26, 0);
-    const fov = lerp(28, 4, flat);
-    const world = Math.max((viewH * H) / r.h, (viewW * H) / r.w);
-    const dist = world / 2 / Math.tan((fov * Math.PI) / 360);
-    camera.fov = fov;
+    const v = viewAt(t, W, H, light);
+    camera.fov = v.fov;
     camera.aspect = W / H;
-    camera.near = Math.max(1, dist - 60);
-    camera.far = dist + 80;
-    camera.position.set(
-      Math.sin(az) * Math.cos(el) * dist,
-      y + Math.sin(el) * dist,
-      Math.cos(az) * Math.cos(el) * dist
-    );
-    camera.lookAt(0, y, 0);
-    camera.setViewOffset(
-      W,
-      H,
-      W / 2 - (r.x + r.w / 2),
-      H / 2 - (r.y + r.h / 2),
-      W,
-      H
-    );
+    camera.near = v.near;
+    camera.far = v.far;
+    camera.position.set(...v.eye);
+    camera.lookAt(0, v.y, 0);
+    camera.setViewOffset(W, H, v.shift[0], v.shift[1], W, H);
     camera.updateMatrixWorld();
   }
 
   let W = 1,
     H = 1;
   return {
-    count: N,
     resize(w: number, h: number) {
       W = w;
       H = h;
@@ -229,29 +207,20 @@ export async function createStage3D(canvas: HTMLCanvasElement, light: boolean) {
       statue.visible = grown < 1;
       const carved = seg(t, T.sculpt);
       block.visible = carved < 1;
-      if (block.visible) stone.update(carved);
+      if (block.visible) {
+        if (stone.update(carved)) shell.attributes.position.needsUpdate = true;
+      }
       statue.rotation.y = block.rotation.y = turn(t);
       placeBricks(t);
       floorMat.opacity = 0.16 * (1 - ease(t, T.frontal));
       aim(t, W, H);
       renderer.render(scene, camera);
     },
-    // The front faces of the finished castle on the screen: chapter 3 starts from these outlines.
-    outlines(t: number): Quad[] {
+    outlines(t) {
       aim(t, W, H);
-      return front.map((i) => {
-        const b = castle[i];
-        const hw = b.turned || b.half ? 0.485 : 0.985;
-        const z = b.z + (b.turned ? 0.985 : 0.485);
-        return [
-          [-hw, 0.485],
-          [hw, 0.485],
-          [hw, -0.485],
-          [-hw, -0.485],
-        ].flatMap(([dx, dy]) => {
-          p.set(b.x + dx, b.y + dy, z).project(camera);
-          return [((p.x + 1) / 2) * W, ((1 - p.y) / 2) * H];
-        });
+      return frontQuads(castle, front, (x, y, z) => {
+        p.set(x, y, z).project(camera);
+        return [((p.x + 1) / 2) * W, ((1 - p.y) / 2) * H];
       });
     },
     dispose() {

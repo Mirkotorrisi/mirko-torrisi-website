@@ -1,6 +1,5 @@
-import { BufferAttribute, BufferGeometry } from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { clamp, lerp, rand, smooth } from '../timeline';
+import { clamp, lerp, rand, smooth } from './timeline';
 
 // The Venus de Milo: the scan of the cast KAS434 by Statens Museum for Kunst, Copenhagen, public domain:
 // https://commons.wikimedia.org/wiki/File:Ubekendt,_St%C3%A5ende_kvinde,_Afrodite_fra_Melos_Venus_fra_Milo,_,_KAS434,_Statens_Museum_for_Kunst,_3D_model.stl
@@ -8,7 +7,13 @@ import { clamp, lerp, rand, smooth } from '../timeline';
 // bytes of each buffer), then int16 x4 positions, then the indices.
 export const HEIGHT = 10.8;
 
-export async function loadVenus(light: boolean): Promise<BufferGeometry> {
+export type Mesh = {
+  pos: Float32Array;
+  normal: Float32Array;
+  index: Uint32Array;
+};
+
+export async function loadVenus(light: boolean): Promise<Mesh> {
   const [res] = await Promise.all([
     fetch(`/story/venus${light ? '-light' : ''}.bin`),
     MeshoptDecoder.ready,
@@ -28,14 +33,30 @@ export async function loadVenus(light: boolean): Promise<BufferGeometry> {
   const q = new Int16Array(v.buffer),
     pos = new Float32Array(count * 3);
   const s = HEIGHT / 32500;
-  for (let i = 0; i < count; i++)
-    for (let k = 0; k < 3; k++) pos[i * 3 + k] = q[i * 4 + k] * s;
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(pos, 3));
-  g.setIndex(new BufferAttribute(new Uint32Array(idx.buffer), 1));
-  g.rotateY(-1.55); // so that the figure faces the viewer when it is finished
-  g.computeVertexNormals();
-  return g;
+  const [c, d] = [Math.cos(-1.55), Math.sin(-1.55)]; // so that the finished figure faces the viewer
+  for (let i = 0; i < count; i++) {
+    const [x, y, z] = [q[i * 4] * s, q[i * 4 + 1] * s, q[i * 4 + 2] * s];
+    pos.set([c * x + d * z, y, -d * x + c * z], i * 3);
+  }
+  const index = new Uint32Array(idx.buffer);
+  return { pos, normal: normals(pos, index), index };
+}
+
+// Smooth normals: each triangle counts by its area.
+function normals(pos: Float32Array, index: Uint32Array) {
+  const out = new Float32Array(pos.length);
+  for (let i = 0; i < index.length; i += 3) {
+    const [a, b, c] = [index[i] * 3, index[i + 1] * 3, index[i + 2] * 3];
+    const [ux, uy, uz] = [0, 1, 2].map((k) => pos[b + k] - pos[a + k]);
+    const [vx, vy, vz] = [0, 1, 2].map((k) => pos[c + k] - pos[a + k]);
+    const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    for (const v of [a, b, c]) for (let k = 0; k < 3; k++) out[v + k] += n[k];
+  }
+  for (let i = 0; i < out.length; i += 3) {
+    const l = Math.hypot(out[i], out[i + 1], out[i + 2]) || 1;
+    for (let k = 0; k < 3; k++) out[i + k] /= l;
+  }
+  return out;
 }
 
 const noise = (x: number, y: number, z: number) =>
@@ -46,10 +67,9 @@ const noise = (x: number, y: number, z: number) =>
 
 // The stone around the figure: a shell measured on the statue, in rings around its axis. It starts as
 // the block, is cut down to the figure and then sinks below its surface, so the statue comes out of it.
-export function buildStone(venus: BufferGeometry, light: boolean) {
+export function buildStone(pos: Float32Array, light: boolean) {
   const nt = light ? 64 : 112,
     ny = light ? 70 : 128;
-  const pos = venus.getAttribute('position').array as Float32Array;
   const top = HEIGHT + 0.12;
 
   // the middle of the body at each height: she leans, so the rings follow her
@@ -123,13 +143,9 @@ export function buildStone(venus: BufferGeometry, light: boolean) {
       if (j < ny - 1) index.push(i, i + nt, r, r, i + nt, r + nt);
       else index.push(i, count - 1, r);
     }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(out, 3));
-  geometry.setIndex(index);
-
   let last = -1;
   const update = (k: number) => {
-    if (k === last) return;
+    if (k === last) return false;
     last = k;
     const at = (d: number) => clamp(k * 2.1 - d * 1.1);
     for (let j = 0; j < ny; j++)
@@ -151,14 +167,25 @@ export function buildStone(venus: BufferGeometry, light: boolean) {
     out[(count - 1) * 3] = middle[ny - 1][0] * cap;
     out[(count - 1) * 3 + 2] = middle[ny - 1][1] * cap;
     out[(count - 1) * 3 + 1] = top - 0.6 * smooth(clamp((at(0) - 0.6) / 0.4));
-    geometry.attributes.position.needsUpdate = true;
+    return true;
   };
-  return { geometry, update };
+  return {
+    nt,
+    ny,
+    top,
+    count,
+    index,
+    reach,
+    block,
+    delay,
+    middle,
+    out,
+    update,
+  };
 }
 
 // The finished figure as cubes: its surface on a grid just coarse enough for `n` bricks to cover it.
-export function voxels(venus: BufferGeometry, n: number) {
-  const pos = venus.getAttribute('position').array as Float32Array;
+export function voxels(pos: Float32Array, n: number) {
   const at = (size: number) => {
     const map = new Map<number, number[]>();
     for (let i = 0; i < pos.length; i += 3) {

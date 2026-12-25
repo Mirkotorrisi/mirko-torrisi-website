@@ -9,6 +9,10 @@ export type Brick = {
   part: 0 | 1 | 2 | 3; // foundations, walls, towers, merlons
 };
 
+export const WINDOW = 0.13; // the share of the building time one brick is on the move
+
+export type Quad = number[]; // x1 y1 x2 y2 x3 y3 x4 y4 in CSS pixels
+
 type Size = {
   half: number;
   tower: number;
@@ -129,3 +133,21 @@ export function frontBricks(bricks: Brick[]): number[] {
   });
   return [...new Set([...near.values()].map(([i]) => i))].sort((a, b) => a - b);
 }
+
+// The front faces of the finished castle on the screen: chapter 3 starts from these outlines.
+export const frontQuads = (
+  castle: Brick[],
+  front: number[],
+  project: (x: number, y: number, z: number) => number[]
+): Quad[] =>
+  front.map((i) => {
+    const b = castle[i];
+    const hw = b.turned || b.half ? 0.485 : 0.985;
+    const z = b.z + (b.turned ? 0.985 : 0.485);
+    return [
+      [-hw, 0.485],
+      [hw, 0.485],
+      [hw, -0.485],
+      [-hw, -0.485],
+    ].flatMap(([dx, dy]) => project(b.x + dx, b.y + dy, z));
+  });

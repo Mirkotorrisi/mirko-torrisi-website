@@ -27,7 +27,7 @@ html:not(.story-live) .story__text {
   box-shadow: 0 0 0 100vmax var(--bg);
   clip-path: inset(0 -100vmax);
 }
-/* The last frame of each chapter, shot from the scenes themselves (t = 2.5, 6.2, 11.75) on a transparent
+/* The last frame of each chapter, shot from the scenes themselves (t = 2.36, 6.2, 11.75) on a transparent
    ground: shoot them again when a scene changes. Backgrounds and not <img>: hidden under .story-live they
    are never downloaded, while the kit's system.js turns every lazy <img> into an eager one. */
 .story__still {
@@ -38,7 +38,7 @@ html:not(.story-live) .story__text {
   background: center / contain no-repeat;
 }
 .story__still--venus {
-  --ratio: 860 / 1450;
+  --ratio: 1700 / 2000;
   background-image: url('/story/venus.webp');
   background-image: image-set(
     url('/story/venus-small.webp') 1x,
@@ -46,7 +46,7 @@ html:not(.story-live) .story__text {
   );
 }
 .story__still--castle {
-  --ratio: 1600 / 979;
+  --ratio: 2320 / 1420;
   background-image: url('/story/castle.webp');
   background-image: image-set(
     url('/story/castle-small.webp') 1x,

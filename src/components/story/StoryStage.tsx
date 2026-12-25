@@ -2,12 +2,32 @@
 
 import { useEffect, useRef } from 'react';
 import type { Locale } from '@/i18n/config';
+import type { Stage } from './stage';
 import { T, clamp, seg } from './timeline';
 
 const LIVE = 'story-live';
 
+// The engine for the 3D chapters: WebGPU where there is a real graphics chip behind it, WebGL elsewhere.
+async function createStage(
+  light: boolean
+): Promise<{ canvas: HTMLCanvasElement; stage: Stage }> {
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  if (adapter && !adapter.info?.isFallbackAdapter)
+    try {
+      const canvas = document.createElement('canvas');
+      const { createStageGPU } = await import('./webgpu/stage');
+      return { canvas, stage: await createStageGPU(canvas, light) };
+    } catch (e) {
+      console.warn('story: WebGL instead of WebGPU', e);
+    }
+  const canvas = document.createElement('canvas');
+  const { createStage3D } = await import('./webgl/stage3d');
+  return { canvas, stage: await createStage3D(canvas, light) };
+}
+
 // Drives the story: reads the scroll position, turns it into t and draws that one frame. It never
-// writes the scroll position and never runs a loop: a frame is drawn only when t has changed.
+// writes the scroll position and never runs a loop: a frame is drawn only when t has changed, or
+// while the light catches up with the pointer.
 export default function StoryStage({ lang }: { lang: Locale }) {
   const host = useRef<HTMLDivElement>(null);
 
@@ -31,7 +51,9 @@ export default function StoryStage({ lang }: { lang: Locale }) {
       let alive = true;
       let raf = 0;
       let last = -1;
-      let render: ((t: number) => void) | undefined;
+      let want = 0; // the pointer across the screen, -1..1
+      let sun = 0; // and the light that follows it
+      let render: ((t: number, sun: number) => void) | undefined;
       let resize: (() => void) | undefined;
       let dispose: (() => void) | undefined;
 
@@ -39,7 +61,11 @@ export default function StoryStage({ lang }: { lang: Locale }) {
         raf = 0;
         const r = story.getBoundingClientRect();
         const t = clamp(-r.top / (r.height - stage.offsetHeight)) * T.end;
-        if (t === last) return; // off screen or still: nothing to draw
+        const follow = render && t < T.dissolve[1] && r.bottom > 0;
+        const move = follow ? want - sun : 0;
+        if (t === last && Math.abs(move) < 0.004) return; // off screen or still: nothing to draw
+        sun += move * 0.09;
+        if (Math.abs(move) >= 0.004) ask();
         last = t;
         story.dataset.t = t.toFixed(3);
         for (const x of texts) {
@@ -50,7 +76,7 @@ export default function StoryStage({ lang }: { lang: Locale }) {
           x.el.style.opacity = String(a);
           x.el.style.pointerEvents = a > 0.5 ? '' : 'none';
         }
-        render?.(t);
+        render?.(t, sun);
       };
       const ask = () => {
         if (!raf) raf = requestAnimationFrame(frame);
@@ -58,6 +84,11 @@ export default function StoryStage({ lang }: { lang: Locale }) {
       const again = () => {
         last = -1;
         resize?.();
+        ask();
+      };
+      const point = (e: PointerEvent) => {
+        if (e.pointerType !== 'mouse') return;
+        want = (e.clientX / innerWidth) * 2 - 1;
         ask();
       };
       // A link inside words that have faded out brings its chapter back when it takes the focus.
@@ -74,6 +105,7 @@ export default function StoryStage({ lang }: { lang: Locale }) {
       };
 
       addEventListener('scroll', ask, { passive: true });
+      addEventListener('pointermove', point, { passive: true });
       story.addEventListener('focusin', focus);
       const ro = new ResizeObserver(again);
       ro.observe(stage);
@@ -86,15 +118,10 @@ export default function StoryStage({ lang }: { lang: Locale }) {
       };
 
       const load = async () => {
-        const [{ createStage3D }, { createStage2D }] = await Promise.all([
-          import('./webgl/stage3d'),
-          import('./vector/stage2d'),
-        ]);
-        if (!alive) return;
         const light = innerWidth < 900;
-        const gl = document.createElement('canvas');
         const flat = document.createElement('canvas');
-        const three = await createStage3D(gl, light);
+        const [{ canvas: gl, stage: three }, { createStage2D }] =
+          await Promise.all([createStage(light), import('./vector/stage2d')]);
         if (!alive) return three.dispose();
         const two = createStage2D(
           flat,
@@ -106,6 +133,7 @@ export default function StoryStage({ lang }: { lang: Locale }) {
           'webglcontextlost',
           () => alive && fail('context lost')
         );
+        three.lost?.then(() => alive && fail('device lost'));
         box.append(gl, flat);
         resize = () => {
           const [w, h] = [stage.offsetWidth, stage.offsetHeight];
@@ -113,10 +141,10 @@ export default function StoryStage({ lang }: { lang: Locale }) {
           two.resize(w, h);
           two.settle(three.outlines(T.cells[0]));
         };
-        render = (t) => {
+        render = (t, sun) => {
           // while the camera still turns, the outlines follow it
           if (t > T.outline[0] && t < T.cells[0]) two.follow(three.outlines(t));
-          three.render(t);
+          three.render(t, sun);
           two.render(t);
         };
         dispose = () => {
@@ -139,6 +167,7 @@ export default function StoryStage({ lang }: { lang: Locale }) {
         else clearTimeout(idle);
         cancelAnimationFrame(raf);
         removeEventListener('scroll', ask);
+        removeEventListener('pointermove', point);
         story.removeEventListener('focusin', focus);
         ro.disconnect();
         dispose?.();
