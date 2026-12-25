@@ -33,7 +33,7 @@ export type Dictionary = {
     ctaSecondary: string;
   };
   story: {
-    // To be written: one claim for each chapter (creativity, solidity, intelligence).
+    // One claim for each chapter: creativity, solidity, intelligence. They read as one sentence.
     claims: [string, string, string];
     skip: string;
   };
@@ -127,7 +127,11 @@ const en: Dictionary = {
     ctaSecondary: 'See the work',
   },
   story: {
-    claims: ['[CLAIM 1]', '[CLAIM 2]', '[CLAIM 3]'],
+    claims: [
+      'AI can carve any block. Someone has to see the statue in it.',
+      'An idea only stands when every piece is in its place.',
+      'Then I teach it to reason about hard problems.',
+    ],
     skip: 'Skip the story',
   },
   services: {
@@ -281,7 +285,11 @@ const it: Dictionary = {
     ctaSecondary: 'Guarda i lavori',
   },
   story: {
-    claims: ['[CLAIM 1]', '[CLAIM 2]', '[CLAIM 3]'],
+    claims: [
+      'L’AI sa scolpire qualsiasi blocco. Qualcuno deve vederci la statua.',
+      'Un’idea sta in piedi solo se ogni pezzo è al suo posto.',
+      'Poi le insegno a ragionare sui problemi difficili.',
+    ],
     skip: 'Salta la storia',
   },
   services: {
